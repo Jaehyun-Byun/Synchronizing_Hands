@@ -5,3 +5,8 @@ requires-python = ">=3.12"
 dependencies = [
     "mpremote",   # 노트북에서 Pico로 파일 복사, 실행, 접속
 ]
+
+[dependency-groups]
+dev = [
+    "micropython-rp2-rpi-pico-w-stubs>=1.29.0.post1",  # 편집기가 Pico 전용 명령(machine, network)을 알아보게 함
+]

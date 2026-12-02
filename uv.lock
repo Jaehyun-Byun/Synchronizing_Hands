@@ -3,6 +3,26 @@ revision = 5
 requires-python = ">=3.12"
 
 [[package]]
+name = "micropython-rp2-rpi-pico-w-stubs"
+version = "1.29.0.post1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "micropython-stdlib-stubs" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/fa/0a/9d71d6aba1e82bc5bc8867a4d27e713e0f4a76bfeb73da1a6822c192c97c/micropython_rp2_rpi_pico_w_stubs-1.29.0.post1.tar.gz", hash = "sha256:5e559beb45c1321b1602ad917b61f00e2fc8b8cce9013e763a3fcd19b22b6d83", size = 101420, upload-time = "2026-08-30T14:53:55.034Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c7/01/545f2998776ba2015d5d5d36f3ca7401a0f9e41b621491c1e8fe587a80f0/micropython_rp2_rpi_pico_w_stubs-1.29.0.post1-py2.py3-none-any.whl", hash = "sha256:012fcf1226e7417eef2adbca32a07696e368030fa48c0b859a03febcba0d87ca", size = 131571, upload-time = "2026-08-30T14:53:56.065Z" },
+]
+
+[[package]]
+name = "micropython-stdlib-stubs"
+version = "1.29.0.post2"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/3a/e6/3edc7601ecbfb1deaee29e7e8beadb7e2d4877b5ed4f71f0c6644bb7493d/micropython_stdlib_stubs-1.29.0.post2-py3-none-any.whl", hash = "sha256:bdcd54d9896d8e1d455b3a99995d82a8399e1e2c9cb94eacabe278e5c2397783", size = 154274, upload-time = "2026-08-31T11:34:33.329Z" },
+]
+
+[[package]]
 name = "mpremote"
 version = "1.29.0"
 source = { registry = "https://pypi.org/simple" }
@@ -41,5 +61,13 @@ dependencies = [
     { name = "mpremote" },
 ]
 
+[package.dev-dependencies]
+dev = [
+    { name = "micropython-rp2-rpi-pico-w-stubs" },
+]
+
 [package.metadata]
 requires-dist = [{ name = "mpremote" }]
+
+[package.metadata.requires-dev]
+dev = [{ name = "micropython-rp2-rpi-pico-w-stubs", specifier = ">=1.29.0.post1" }]
