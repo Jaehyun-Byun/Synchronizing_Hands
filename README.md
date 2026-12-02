@@ -6,9 +6,12 @@
 
 | 폴더 | 어디서 도나 |
 |---|---|
-| `pico/` | Pico W (MicroPython) |
-| `pc/` | 노트북 (Python) |
+| `pico/lib/` | Pico 안에 넣어 두는 부품 (설정, Wi-Fi 연결) |
+| `pico/tests/` | Pico에서 단계별로 실행해 보는 코드 |
+| `pc/tests/` | 노트북에서 단계별로 실행해 보는 코드 (`pico/tests`와 번호가 같으면 짝) |
 | `_archive/` | 예전 코드. 참고용, Git에 안 올림 |
+
+Pico에 코드를 넣고 실행하는 방법: [pico/README.md](pico/README.md)
 
 ## 세팅 기록
 
