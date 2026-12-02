@@ -1,0 +1,7 @@
+[project]
+name = "synchronizing-hands"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "mpremote",   # 노트북에서 Pico로 파일 복사, 실행, 접속
+]

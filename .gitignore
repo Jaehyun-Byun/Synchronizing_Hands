@@ -1,0 +1,12 @@
+# 다시 만들 수 있는 것
+.venv/
+__pycache__/
+
+# 편집기 개인 설정 (PyCharm)
+.idea/
+
+# Wi-Fi 비밀번호
+pico/config.py
+
+# 예전 코드 (참고용, 올리지 않음)
+_archive/
