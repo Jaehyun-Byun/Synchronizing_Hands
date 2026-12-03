@@ -21,9 +21,10 @@
 | `lib/config_example.py` | 설정 빈 양식 (GitHub에 올라감) |
 | `lib/config.py` | 내 설정: Wi-Fi 이름·비밀번호, 노트북 주소 (**GitHub에 안 올라감**) |
 | `lib/wifi.py` | Wi-Fi 연결 부품. `wifi.connect()`로 연결, `wifi.find_pc()`로 노트북 주소 자동 찾기 |
-| `lib/pins.py` | 숙련자 Pico 핀 배치 (근전도, MCP3008 ×2, IMU) |
+| `lib/pins.py` | 핀 배치. 숙련자(근전도, MCP3008 ×2, IMU) + 보조자(원형 화면) |
+| `lib/gc9a01.py` | 원형 화면(GC9A01, 240×240) 부품. 네모·삼각형 그리기 |
 | `sender/main.py` | **숙련자 Pico (송신)**: 근전도 1kHz + 압력·IMU 100Hz 수집, 1초 50번 전송 → 노트북은 `pc/relay.py` (센서만 볼 땐 `pc/monitor.py`) |
-| `receiver/main.py` | **보조자 Pico (수신)**: 노트북 판단(아이콘 번호)을 받아 표시. 화면 오기 전엔 글자 + LED |
+| `receiver/main.py` | **보조자 Pico (수신)**: 노트북 판단(아이콘 번호)을 받아 원형 화면에 표시. 지금은 0 = 위 화살표, 1 = 아래 화살표 |
 | `tests/01_blink.py` | 보드 LED 깜빡이기 |
 | `tests/02_wifi_test.py` | Wi-Fi 연결하고 Pico 주소 출력 |
 | `tests/03_send_test.py` | 노트북으로 "안녕 1~10" 보내기 → 노트북은 `pc/tests/03_receive_test.py` |
@@ -55,7 +56,20 @@ uv run mpremote cp pico/lib/config.py pico/lib/wifi.py pico/lib/pins.py :
 | Pico | 고유번호 | 보드 | 넣어 둘 부품 |
 |---|---|---|---|
 | 숙련자 (송신) | `32B869F718D97AF9` | Pico 2 W | `config.py` `wifi.py` `pins.py` |
-| 보조자 (수신) | `E6635C08CB332D2E` | Pico WH | `config.py` `wifi.py` |
+| 보조자 (수신) | `E6635C08CB332D2E` | Pico WH | `config.py` `wifi.py` `pins.py` `gc9a01.py` |
+
+**배선**
+
+| 숙련자 Pico ← IMU | | 보조자 Pico ← 원형 화면 | |
+|---|---|---|---|
+| VCC | 3V3 (36번) | VCC | 3V3 (36번) |
+| GND | GND (38번) | GND | GND (38번) |
+| SDA | GP20 (26번) | SCL | GP10 (14번) |
+| SCL | GP21 (27번) | SDA | GP11 (15번) |
+| | | DC | GP8 (11번) |
+| | | CS | GP9 (12번) |
+| | | RST | GP12 (16번) |
+| | | BL (있으면) | GP13 (17번) |
 
 **전체 경로 돌려 보기** (터미널 3개, 이 순서로)
 ```powershell

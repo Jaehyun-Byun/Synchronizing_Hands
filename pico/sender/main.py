@@ -33,6 +33,7 @@ IMU_FAKE_US = 350         # IMU가 없을 때 읽기 시간을 흉내 냄
 
 # ---------- 장치 준비 ----------
 adc1, adc2 = ADC(pins.EMG1), ADC(pins.EMG2)
+adc_fsr = ADC(pins.FSR_PINCH)           # 임시: 엄지 끝 FSR 1개 (MCP3008 오기 전)
 spi = SPI(pins.SPI_ID, baudrate=1_000_000, sck=Pin(pins.SCK), mosi=Pin(pins.MOSI), miso=Pin(pins.MISO))
 cs_band = Pin(pins.CS_BAND, Pin.OUT, value=1)
 cs_hand = Pin(pins.CS_HAND, Pin.OUT, value=1)
@@ -63,7 +64,7 @@ state = array("i", [-1, 1, 0, 0, 0, 0])
 #   OVERRUNS  코어0이 못 보내서 덮어쓴 패킷 수
 
 
-def sampler(state, packets, adc1, adc2, spi, cs_band, cs_hand, i2c, imu_addr, imu_ok, bufs,
+def sampler(state, packets, adc1, adc2, adc_fsr, spi, cs_band, cs_hand, i2c, imu_addr, imu_ok, bufs,
             slot_us, late_us, imu_fake_us):
     """코어1: 1ms 칸마다 근전도 2개 + 느린 센서 조금씩. 20칸이 차면 패킷 하나 완성.
     필요한 것은 전부 인자로 받는다 (전역 변수 안 씀)."""
@@ -117,6 +118,8 @@ def sampler(state, packets, adc1, adc2, spi, cs_band, cs_hand, i2c, imu_addr, im
                 t = ticks_us()
                 while ticks_diff(ticks_us(), t) < imu_fake_us:
                     pass
+        elif j == 8:                                    # 임시: GP28 FSR → 엄지 칸 (0~1023, MCP3008과 같은 크기)
+            p[base + 8] = adc_fsr.read_u16() >> 6
 
         i += 1
         if i == 20:                                     # 패킷 완성
@@ -144,7 +147,7 @@ wlan = wifi.connect()
 sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 addr = (wifi.find_pc(wlan), PORT)
 
-_thread.start_new_thread(sampler, (state, packets, adc1, adc2, spi, cs_band, cs_hand, i2c,
+_thread.start_new_thread(sampler, (state, packets, adc1, adc2, adc_fsr, spi, cs_band, cs_hand, i2c,
                                    pins.IMU_ADDR, imu_ok, bufs, SLOT_US, LATE_US, IMU_FAKE_US))
 sent = send_err = 0
 t0 = report = time.ticks_ms()
