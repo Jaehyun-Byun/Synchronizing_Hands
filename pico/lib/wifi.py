@@ -18,3 +18,32 @@ def connect(timeout_s=10):
             time.sleep(0.2)
     print("Wi-Fi 연결됨. Pico 주소:", wlan.ifconfig()[0])
     return wlan
+
+
+FIND_PORT = 6002
+
+
+def find_pc(wlan):
+    """노트북 주소 찾기. 노트북 주소는 공유기가 바꿀 수 있어서 적어 두지 않는다.
+    같은 Wi-Fi 전체에 "SH?"를 외치면 노트북(pc/relay.py, pc/monitor.py)이 "SH!"로 대답한다.
+    노트북 프로그램이 켜질 때까지 계속 외친다."""
+    import socket
+    ip, mask = wlan.ifconfig()[:2]
+    bcast = ".".join(str(int(a) | (255 - int(m))) for a, m in zip(ip.split("."), mask.split(".")))
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    if hasattr(socket, "SO_BROADCAST"):
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+    s.settimeout(0.5)
+    print("노트북 찾는 중... (노트북에서 pc/relay.py 또는 pc/monitor.py를 켜 두세요)")
+    try:
+        while True:
+            s.sendto(b"SH?", (bcast, FIND_PORT))
+            try:
+                data, addr = s.recvfrom(16)
+            except OSError:
+                continue
+            if data == b"SH!":
+                print("노트북 찾음:", addr[0])
+                return addr[0]
+    finally:
+        s.close()
