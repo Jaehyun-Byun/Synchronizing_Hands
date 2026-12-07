@@ -56,7 +56,7 @@ uv run mpremote cp pico/lib/config.py pico/lib/wifi.py pico/lib/pins.py :
 | Pico | 고유번호 | 보드 | 넣어 둘 부품 |
 |---|---|---|---|
 | 숙련자 (송신) | `32B869F718D97AF9` | Pico 2 W | `config.py` `wifi.py` `pins.py` |
-| 보조자 (수신) | `E6635C08CB332D2E` | Pico WH | `config.py` `wifi.py` `pins.py` `gc9a01.py` |
+| 보조자 (수신) | `E6635C08CB332D2E` | Pico WH | `config.py` `wifi.py` `pins.py` `gc9a01.py` `icons.py` |
 
 **배선**
 

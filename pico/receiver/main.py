@@ -78,5 +78,6 @@ except KeyboardInterrupt:
 finally:
     led.off()
     lcd.fill(gc9a01.BLACK)
+    lcd.bl(0)
     sock.close()
     print("끝")

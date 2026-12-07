@@ -107,13 +107,16 @@ def sampler(state, packets, adc1, adc2, adc_fsr, spi, cs_band, cs_hand, i2c, imu
         elif j == 7:                                    # IMU
             k = base + 14
             if imu_ok:
-                i2c.readfrom_mem_into(imu_addr, 0x3B, b)
-                p[k] = (b[0] << 8) | b[1]               # 가속도 x, y, z
-                p[k + 1] = (b[2] << 8) | b[3]
-                p[k + 2] = (b[4] << 8) | b[5]
-                p[k + 3] = (b[8] << 8) | b[9]           # 자이로 x, y, z (6~7은 온도라 건너뜀)
-                p[k + 4] = (b[10] << 8) | b[11]
-                p[k + 5] = (b[12] << 8) | b[13]
+                try:
+                    i2c.readfrom_mem_into(imu_addr, 0x3B, b)
+                    p[k] = (b[0] << 8) | b[1]           # 가속도 x, y, z
+                    p[k + 1] = (b[2] << 8) | b[3]
+                    p[k + 2] = (b[4] << 8) | b[5]
+                    p[k + 3] = (b[8] << 8) | b[9]       # 자이로 x, y, z (6~7은 온도라 건너뜀)
+                    p[k + 4] = (b[10] << 8) | b[11]
+                    p[k + 5] = (b[12] << 8) | b[13]
+                except OSError:                         # 보드 뒤집을 때 순간 접촉 불량으로 코어1이 죽지 않게
+                    pass
             else:                                       # 없으면 읽는 시간만 흉내
                 t = ticks_us()
                 while ticks_diff(ticks_us(), t) < imu_fake_us:
