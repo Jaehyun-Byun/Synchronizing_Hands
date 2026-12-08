@@ -23,9 +23,11 @@ def main() -> None:
     ap.add_argument("--open", action="store_true", help="브라우저 열기")
     ap.add_argument("--data", default=None, help="데이터 폴더 (기본: Hands_WRENCH/data)")
     ap.add_argument("--no-udp", action="store_true", help="UDP 6002·6100·6101 을 열지 않는다 (다른 허브가 켜져 있을 때 시험용)")
+    ap.add_argument("--trigger", default="wrench", choices=("wrench", "index"),
+                    help="보조자 출력 기준: wrench(기본 렌치 인식) | index(검지 압력 누름 직결)")
     args = ap.parse_args()
 
-    hub = Hub(Path(args.data) if args.data else DATA, udp=not args.no_udp)
+    hub = Hub(Path(args.data) if args.data else DATA, udp=not args.no_udp, trigger_mode=args.trigger)
     if args.source != "none":
         r = hub.set_source(args.source, seed=args.seed)
         if not r.get("ok"):

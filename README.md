@@ -1,4 +1,4 @@
-# Synchronizing Hands
+CC# Synchronizing Hands
 
 손동작을 인식해 상대 손목 화면에 아이콘으로 보여 주는 웨어러블. 지금은 기능 1(손동작 인식)만 만든다.
 

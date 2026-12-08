@@ -1,16 +1,24 @@
-# Hands_WRENCH — 보조자 Pico WH 원형 화면(GC9A01) 수신기 ('WR' 10B, UDP 6101)
+# Hands_WRENCH — 보조자 Pico WH 원형 화면(GC9A01) + LED 수신기 ('WR' 10B, UDP 6101)
 #
 # 실행 (프로젝트 루트에서):
-#   uv run mpremote run Hands_WRENCH/pico/wrench_receiver.py
+#   uv run mpremote connect id:E6635C08CB332D2E run Hands_WRENCH/pico/wrench_receiver.py
+#
+# 출력 (원형 LCD 가 없어도 보드 LED · GP15 외장 LED 로 바로 동작 확인 가능):
+#   - STATE_WRENCH (1) : 보드 LED ON + GP15 외장 LED ON + GC9A01 렌치 아이콘
+#   - STATE_IDLE   (0) : 보드 LED OFF + GP15 외장 LED OFF + GC9A01 대기 링
+#   - 연결 끊김    (2) : 보드 LED OFF + GP15 외장 LED OFF + GC9A01 회색 X
 
 import math
 import socket
 import time
 from machine import SPI, Pin
 
+import config
 import wifi
 
 PORT = 6101
+FIND_PORT = 6002
+EXT_LED_PIN = 15          # 선택 외장 LED 핀 (물리 20번, GC9A01 GP8~13 과 안 겹침)
 STATE_IDLE = 0
 STATE_WRENCH = 1
 SCREEN_STALE = 2          # 화면 전용: 연결 끊김 (회색)
@@ -175,15 +183,60 @@ def draw_stale(lcd):
 
 
 DRAW = {STATE_IDLE: draw_idle, STATE_WRENCH: draw_wrench, SCREEN_STALE: draw_stale}
-NAMES = {STATE_IDLE: "IDLE", STATE_WRENCH: "WRENCH", SCREEN_STALE: "연결 끊김"}
+NAMES = {STATE_IDLE: "IDLE (LED OFF)", STATE_WRENCH: "WRENCH (LED ON!)", SCREEN_STALE: "연결 끊김 (LED OFF)"}
+
+
+def find_pc_smart(wlan, led):
+    """브로드캐스트 + config.PC_IP 유니캐스트를 함께 써서 공유기/핫스팟에서도 노트북을 확실히 찾는다."""
+    ip, mask = wlan.ifconfig()[:2]
+    bcast = ".".join(str(int(a) | (255 - int(m))) for a, m in zip(ip.split("."), mask.split(".")))
+    fallback_ip = getattr(config, "PC_IP", "")
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    if hasattr(socket, "SO_BROADCAST"):
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+    s.settimeout(0.5)
+    print(f"노트북 허브 찾는 중... (UDP {FIND_PORT} 브로드캐스트 {bcast} + 직접 {fallback_ip})")
+    try:
+        while True:
+            led.toggle()
+            try:
+                s.sendto(b"SH?", (bcast, FIND_PORT))
+            except OSError:
+                pass
+            if fallback_ip:
+                try:
+                    s.sendto(b"SH?", (fallback_ip, FIND_PORT))
+                except OSError:
+                    pass
+            try:
+                data, addr = s.recvfrom(16)
+            except OSError:
+                continue
+            if data == b"SH!":
+                print("노트북 허브 찾음:", addr[0])
+                return addr[0]
+    finally:
+        s.close()
+
+
+def apply_led(led, ext_led, state):
+    on = 1 if state == STATE_WRENCH else 0
+    led.value(on)
+    ext_led.value(on)
 
 
 def main():
     time.sleep_ms(200)
     led = Pin("LED", Pin.OUT)
-    lcd = GC9A01()
-    lcd.fill(BLACK)
-    draw_idle(lcd)
+    ext_led = Pin(EXT_LED_PIN, Pin.OUT, value=0)
+    led.off()
+    lcd = None
+    try:
+        lcd = GC9A01()
+        lcd.fill(BLACK)
+        draw_idle(lcd)
+    except Exception as e:
+        print("GC9A01 초기화 건너뜀 (LED 단독 모드로 계속):", e)
 
     while True:
         try:
@@ -194,12 +247,13 @@ def main():
             led.toggle()
             time.sleep(2)
 
-    pc = (wifi.find_pc(wlan), PORT)
+    pc = (find_pc_smart(wlan, led), PORT)
+    apply_led(led, ext_led, STATE_IDLE)
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.bind(("0.0.0.0", PORT))
     sock.settimeout(0.5)
     sock.sendto(b"HELLO", pc)
-    print("Hands_WRENCH 수신 대기 중... (UDP 6101)")
+    print("Hands_WRENCH 보조자 수신 대기 중... (UDP 6101 · 보드 LED + GP15 LED + GC9A01)")
 
     screen = STATE_IDLE
     last_rx = last_hello = time.ticks_ms()
@@ -211,11 +265,13 @@ def main():
                 data = None
             now = time.ticks_ms()
             if data is None or len(data) != 10 or data[:2] != b"WR":
-                # 결과가 안 온다: 허브가 꺼졌거나 Wi-Fi 가 끊김 → 1.5초 뒤 회색, 1초마다 HELLO 로 다시 알린다
+                # 결과가 안 온다: 허브가 꺼졌거나 Wi-Fi 가 끊김 → 1.5초 뒤 회색 + LED OFF, 1초마다 HELLO 재전송
                 if time.ticks_diff(now, last_rx) > STALE_MS and screen != SCREEN_STALE:
                     screen = SCREEN_STALE
-                    draw_stale(lcd)
-                    print("[화면 변경] 연결 끊김 (결과가 1.5초 넘게 안 옴)")
+                    apply_led(led, ext_led, screen)
+                    if lcd is not None:
+                        draw_stale(lcd)
+                    print("[상태 변경] 연결 끊김 (결과가 1.5초 넘게 안 옴) → LED OFF")
                 if time.ticks_diff(now, last_hello) > 1000:
                     sock.sendto(b"HELLO", pc)
                     last_hello = now
@@ -226,15 +282,18 @@ def main():
             new = SCREEN_STALE if flags & FLAG_STALE else state
             if new != screen and new in DRAW:
                 screen = new
-                DRAW[screen](lcd)
-                print(f"[화면 변경] {NAMES[screen]} | 확신도 {prob_pct}%")
-                led.toggle()
+                apply_led(led, ext_led, screen)
+                if lcd is not None:
+                    DRAW[screen](lcd)
+                print(f"[상태 변경] {NAMES[screen]} | 확신도 {prob_pct}%")
     except KeyboardInterrupt:
         pass
     finally:
         led.off()
-        lcd.fill(BLACK)
-        lcd.bl(0)
+        ext_led.off()
+        if lcd is not None:
+            lcd.fill(BLACK)
+            lcd.bl(0)
         sock.close()
 
 

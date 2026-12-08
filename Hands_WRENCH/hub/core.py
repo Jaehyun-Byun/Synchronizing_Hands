@@ -84,9 +84,11 @@ def _safe_name(name: str, default: str) -> str:
 
 
 class Hub:
-    def __init__(self, data_dir: Path = DATA, udp: bool = True) -> None:
+    def __init__(self, data_dir: Path = DATA, udp: bool = True, trigger_mode: str = "wrench") -> None:
         self.data = Path(data_dir)
         self.udp = udp                             # False: UDP 6002·6100·6101 을 열지 않는다 (시험용 --no-udp)
+        self.trigger_mode = trigger_mode           # "wrench" (기본) | "index" (검지 GP28 누름 → 보조자 LED 직결)
+        self._index_pressed = False
         self.diag = {k: True for k in DIAG_KO}     # 대시보드 진단 스위치. 저장하지 않는다 (허브를 다시 켜면 모두 켜짐)
         for sub in ("calib", "sessions", "models", "reports"):
             (self.data / sub).mkdir(parents=True, exist_ok=True)
@@ -259,6 +261,32 @@ class Hub:
             if self.cal is not None:
                 self._cal_feed(pkt, tag)
             fr = self.recognizer.step_packet(pkt.emg1, pkt.emg2, pkt.slow_frames, seq=pkt.seq)
+            if self.trigger_mode == "index":
+                # 검지(tip[1]) 압력 직결 모드: 누름 >= 150 ON, 뗌 < 80 OFF (0~1023 기준, 보정 전에도 즉시 동작)
+                idx_raw = max(float(s["tip"][1]) for s in pkt.slow_frames)
+                prev_on = self._index_pressed
+                self._index_pressed = idx_raw >= (80.0 if prev_on else 150.0)
+                if fr is not None:
+                    idx_prob = min(1.0, max(0.0, idx_raw / 400.0))
+                    new_st = 1 if self._index_pressed else 0
+                    fr = replace(
+                        fr,
+                        raw_prob=1.0 if new_st else idx_prob,
+                        top_class="WRENCH" if new_st else "IDLE",
+                        hysteresis=replace(
+                            fr.hysteresis,
+                            state=new_st,
+                            smooth_prob=1.0 if new_st else idx_prob,
+                            transition=("ENTER_WRENCH" if new_st and not prev_on else ("EXIT_WRENCH" if prev_on and not new_st else "HOLD")),
+                        ),
+                    )
+                elif self._index_pressed != prev_on:
+                    # 1.5초 창 워밍업 중에도 검지를 누르면 보조자 LED 가 바로 반응하게
+                    self.state = 1 if self._index_pressed else 0
+                    self.prob_pct = min(100, int(round(idx_raw / 4.0)))
+                    if self.last_wall >= self._hold[0]:
+                        self.display.send(self.state, self.prob_pct)
+                        self._last_wr = self.last_wall
             if self.taps:
                 kind = self.source.kind if self.source is not None else "none"
                 for tap in self.taps:
