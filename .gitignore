@@ -11,8 +11,8 @@ pico/lib/config.py
 # 예전 코드 (참고용, 올리지 않음)
 _archive/
 
-# Hands_WRENCH 데이터 (보정·녹화·모델·active.json): 각자 다시 만든다. 시뮬 검증 리포트(.md)만 올린다
-Hands_WRENCH/data/*
-!Hands_WRENCH/data/reports/
-Hands_WRENCH/data/reports/*
-!Hands_WRENCH/data/reports/*.md
+# hands 데이터 (보정, 녹화, 모델, active.json): 각자 다시 만든다. 시뮬 검증 리포트(.md)만 올린다
+hands/data/*
+!hands/data/reports/
+hands/data/reports/*
+!hands/data/reports/*.md

@@ -1,0 +1,134 @@
+{
+ "top": {
+  "ts": "number",
+  "source": "str",
+  "sim_enabled": "bool",
+  "sim_action": "str",
+  "has_calib": "bool",
+  "preset": "str",
+  "opts": "dict",
+  "conn": "dict",
+  "raw": "dict",
+  "norm": "dict",
+  "orient": "dict",
+  "u1": "list",
+  "r_uni": "number",
+  "omega_now": "number",
+  "strips": "dict",
+  "infer": "dict",
+  "votes": "list",
+  "trail": "list",
+  "timeline": "list",
+  "test_icon": "bool",
+  "net": "dict",
+  "active_model": "none",
+  "scatter_points": "list",
+  "models": "list",
+  "groups": "list",
+  "record_labels": "list",
+  "recording": "dict",
+  "dataset": "dict",
+  "train": "dict",
+  "cal": "none"
+ },
+ "nested": {
+  "net": [
+   "log",
+   "pc_ip",
+   "receiver_connected",
+   "receiver_ip",
+   "rtt_max",
+   "rtt_med",
+   "sender_connected",
+   "sender_ip",
+   "sender_loss_pct",
+   "sender_rate",
+   "udp_bound",
+   "udp_error"
+  ],
+  "recording": [
+   "active",
+   "block_id",
+   "label",
+   "sublabel"
+  ],
+  "train": [
+   "error",
+   "last_model",
+   "pct",
+   "running",
+   "stage"
+  ],
+  "dataset": [
+   "blocks_by_label",
+   "by_label",
+   "by_sublabel",
+   "csv_exists",
+   "max_block",
+   "raw_exists",
+   "raw_packets",
+   "total_samples"
+  ],
+  "strips": [
+   "emg1",
+   "emg2",
+   "fmg",
+   "omega",
+   "tip"
+  ],
+  "raw": [
+   "emg",
+   "fmg",
+   "tip"
+  ],
+  "norm": [
+   "emg",
+   "fmg",
+   "tip"
+  ],
+  "orient": [
+   "pitch",
+   "roll",
+   "yaw"
+  ],
+  "opts": [
+   "gate",
+   "hpf",
+   "hyst",
+   "notch"
+  ],
+  "conn": [
+   "I",
+   "M",
+   "P",
+   "T",
+   "emg1",
+   "emg2",
+   "fmg1",
+   "fmg2",
+   "fmg3",
+   "fmg4",
+   "imu"
+  ],
+  "infer": [
+   "display_cls",
+   "features",
+   "gate_passed",
+   "gate_reason",
+   "has_model",
+   "infer_ms",
+   "off_cnt",
+   "on_cnt",
+   "probs",
+   "raw_prob",
+   "smooth_prob",
+   "state",
+   "top_class"
+  ]
+ },
+ "strip_len": {
+  "emg1": 125,
+  "emg2": 125,
+  "omega": 125
+ }
+}
