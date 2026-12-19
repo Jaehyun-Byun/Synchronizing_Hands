@@ -5,16 +5,15 @@
 ```text
 숙련자 Pico ──센서 W1 (1초 50번, UDP 6100)──▶ 노트북 허브 ──판단 WR (1초 10번, UDP 6101)──▶ 보조자 Pico
                                                   │
-                                                  └─▶ 브라우저  작업대   http://127.0.0.1:8765
-                                                               대시보드 http://127.0.0.1:8765/dashboard/
+                                                  └─▶ 브라우저 대시보드 http://127.0.0.1:8765
 ```
 
 ## 폴더
 
 | 폴더 | 무엇 | 자세히 |
 |---|---|---|
-| `hands/` | **노트북 쪽 본체**: 판단 엔진, 허브, 웹 작업대와 대시보드, 시뮬레이터, 시험 | [hands/README.md](hands/README.md) |
-| `pico/` | **Pico 쪽**: 펌웨어(`firmware/`), 부품(`lib/`), 부품 점검(`checks/`) | [pico/README.md](pico/README.md) |
+| `main/` | **노트북 쪽 본체**: 판단 엔진, 허브, 웹 대시보드, 시뮬레이터, 시험 | [main/README.md](main/README.md) |
+| `pico/` | **Pico 쪽**: 펌웨어(`firmware/`), 부품(`lib/`), 부품 점검(`test/`) | [pico/README.md](pico/README.md) |
 | `tools/` | 개발 도구 (`make_icons.py`: 보조자 화면 그림 만들기) | |
 | `_archive/` | 예전 코드. 참고용, Git에 안 올림 | |
 
@@ -30,11 +29,11 @@ Pico 설정은 [pico/README.md](pico/README.md) "처음 한 번".
 
 | 하고 싶은 것 | 명령 |
 |---|---|
-| 허브 + 대시보드 (가상 데이터) | `uv run python -m hands.hub --open` |
-| 허브 + 대시보드 (실제 Pico) | `uv run python -m hands.hub --source live --open` |
+| 허브 + 대시보드 (가상 데이터) | `uv run python -m main.hub --open` |
+| 허브 + 대시보드 (실제 Pico) | `uv run python -m main.hub --source live --open` |
 | 학습 전, 검지 압력으로 바로 켜기 | 위 명령 끝에 `--trigger index` |
-| 판단 방식 시뮬 비교 | `uv run python -m hands.sim.check` |
-| 코드 시험 | `uv run python -m unittest discover -s hands/tests -t .` |
+| 판단 방식 시뮬 비교 | `uv run python -m main.sim.check` |
+| 코드 시험 | `uv run python -m unittest discover -s main/tests -t .` |
 | 보조자 화면 그림 다시 만들기 | `uv run python tools/make_icons.py` |
 
 ## 꼭 지킬 것

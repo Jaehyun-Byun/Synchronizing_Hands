@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 960" width="1400" height="960">
+<defs><style>
+  text { font-family: 'Segoe UI', 'Malgun Gothic', Arial, sans-serif; }
+  .h1 { font-size: 23px; font-weight: 800; fill: #0f172a; }
+  .h2 { font-size: 13px; font-weight: 700; fill: #475569; }
+  .pt { font-size: 15px; font-weight: 800; fill: #0f766e; }
+  .lbl { font-size: 12px; font-weight: 800; text-anchor: middle; }
+  .sub { font-size: 10.5px; font-weight: 600; fill: #475569; text-anchor: middle; }
+</style></defs>
+<rect width="1400" height="960" fill="#f8fafc"/>
+<text x="36" y="42" class="h1">상세 도면 ① — FSR 4개 배선 (LoLin32 Lite · 1칸 절연 띄움 구조)</text>
+<text x="36" y="64" class="h2">K행(FSR2·D33), M행(FSR4·D35), R행(FSR1·D32), T행(FSR3·D34) — 4개 모두 1줄씩 띄우고 구조 100% 동일!</text>
+
+<!-- Panel 1: Side Cross-Section -->
+<rect x="36" y="84" width="1328" height="310" rx="12" fill="#fff" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="58" y="114" class="pt">1) 옆면 단면도 (K행 예시: K16 ~ K22) — +3.3V(K22)와 −GND(K20) 사이에 K21 빈 구멍!</text>
+<rect x="110" y="246" width="1130" height="28" rx="4" fill="#e6cfa4" stroke="#b89862" stroke-width="2"/>
+<rect x="183" y="246" width="14" height="28" fill="#fff" stroke="#9e7b43"/><text x="190" y="264" font-size="10" font-weight="900" fill="#334155" text-anchor="middle">K16</text><rect x="343" y="246" width="14" height="28" fill="#fff" stroke="#9e7b43"/><text x="350" y="264" font-size="10" font-weight="900" fill="#334155" text-anchor="middle">K17</text><rect x="503" y="246" width="14" height="28" fill="#fff" stroke="#9e7b43"/><text x="510" y="264" font-size="10" font-weight="900" fill="#334155" text-anchor="middle">K18</text><rect x="663" y="246" width="14" height="28" fill="#fff" stroke="#9e7b43"/><text x="670" y="264" font-size="10" font-weight="900" fill="#334155" text-anchor="middle">K19</text><rect x="823" y="246" width="14" height="28" fill="#fff" stroke="#9e7b43"/><text x="830" y="264" font-size="10" font-weight="900" fill="#334155" text-anchor="middle">K20</text><rect x="983" y="246" width="14" height="28" fill="#fff" stroke="#9e7b43"/><text x="990" y="264" font-size="10" font-weight="900" fill="#334155" text-anchor="middle">K21</text><rect x="1143" y="246" width="14" height="28" fill="#fff" stroke="#9e7b43"/><text x="1150" y="264" font-size="10" font-weight="900" fill="#334155" text-anchor="middle">K22</text>
+<!-- K21 yellow moat -->
+<rect x="965" y="190" width="50" height="175" rx="6" fill="#fef08a" fill-opacity="0.45" stroke="#eab308" stroke-dasharray="4,3"/>
+<text x="990" y="210" font-size="10.5" font-weight="900" fill="#854d0e" text-anchor="middle">K21 빈칸</text>
+<text x="990" y="224" font-size="9.5" font-weight="700" fill="#854d0e" text-anchor="middle">(절연 띄움)</text>
+<!-- ESP32 K16 -->
+<rect x="150" y="152" width="80" height="44" rx="6" fill="#111827"/>
+<text x="190" y="172" font-size="11" font-weight="800" fill="#fff" text-anchor="middle">LoLin32</text>
+<text x="190" y="187" font-size="10" font-weight="700" fill="#93c5fd" text-anchor="middle">D33 (K16)</text>
+<line x1="190" y1="196" x2="190" y2="302" stroke="#d97706" stroke-width="5"/>
+<!-- 10kΩ Resistor K17 <-> K20 -->
+<path d="M 350 302 L 350 184 L 830 184 L 830 308" fill="none" stroke="#64748b" stroke-width="4"/>
+<rect x="520" y="170" width="140" height="28" rx="8" fill="#f3d5a5" stroke="#7c5a2b" stroke-width="2"/>
+<text x="590" y="188" font-size="11.5" font-weight="900" fill="#7c2d12" text-anchor="middle">10kΩ (K17↔K20)</text>
+<!-- FSR Socket S at K18 & + at K22 -->
+<rect x="482" y="198" width="56" height="46" rx="5" fill="#0d9488"/>
+<text x="510" y="219" font-size="10.5" font-weight="900" fill="#fff" text-anchor="middle">FSR [S]</text>
+<text x="510" y="233" font-size="9.5" font-weight="700" fill="#ccfbf1" text-anchor="middle">K18</text>
+<line x1="510" y1="244" x2="510" y2="302" stroke="#0d9488" stroke-width="4.5"/>
+
+<rect x="1120" y="198" width="60" height="46" rx="5" fill="#dc2626"/>
+<text x="1150" y="219" font-size="10.5" font-weight="900" fill="#fff" text-anchor="middle">FSR [+]</text>
+<text x="1150" y="233" font-size="9.5" font-weight="700" fill="#fee2e2" text-anchor="middle">K22</text>
+<line x1="1150" y1="244" x2="1150" y2="308" stroke="#dc2626" stroke-width="4.5"/>
+
+<path d="M 510 198 C 510 132, 1150 132, 1150 198" fill="none" stroke="#0f766e" stroke-width="3" stroke-dasharray="6,4"/>
+<rect x="755" y="132" width="150" height="26" rx="13" fill="#0f766e"/>
+<text x="830" y="149" font-size="11.5" font-weight="800" fill="#fff" text-anchor="middle">FSR 센서 (2가닥, 무극성)</text>
+
+<!-- Solder bridges below -->
+<line x1="190" y1="302" x2="510" y2="302" stroke="#0d9488" stroke-width="7" stroke-linecap="round"/>
+<text x="350" y="330" class="lbl" fill="#0f766e">덩어리 ①: K16—K17—K18 만 납땜 연결</text>
+<text x="350" y="346" class="sub">(ESP32 D33 + 저항 왼쪽다리 + FSR [S])</text>
+<text x="670" y="316" class="lbl" fill="#dc2626">✕ K19 빈칸</text>
+<circle cx="830" cy="308" r="13" fill="#1e293b"/><text x="830" y="312" font-size="11" font-weight="900" fill="#fff" text-anchor="middle">−</text>
+<text x="830" y="336" class="lbl" fill="#1e293b">덩어리 ②: K20 (−GND)</text>
+<text x="830" y="352" class="sub">20열 세로 −GND + 저항 오른쪽</text>
+<circle cx="1150" cy="308" r="13" fill="#dc2626"/><text x="1150" y="312" font-size="11" font-weight="900" fill="#fff" text-anchor="middle">+</text>
+<text x="1150" y="336" class="lbl" fill="#dc2626">덩어리 ③: K22 (+3.3V)</text>
+<text x="1150" y="352" class="sub">22열 세로 +3.3V + FSR [+]</text>
+
+<!-- Panel 2: Back / Solder Side Mirrored -->
+<rect x="36" y="414" width="1328" height="270" rx="12" fill="#fff" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="58" y="444" class="pt">2) 뒷면 납땜도 (뒤집어 볼 때: 왼쪽 K22 → 오른쪽 K16)</text>
+<rect x="110" y="468" width="1130" height="156" rx="10" fill="#dfc596" stroke="#b89862" stroke-width="2"/>
+<rect x="330" y="468" width="60" height="156" fill="#fef08a" fill-opacity="0.45"/>
+<line x1="210" y1="468" x2="210" y2="624" stroke="#dc2626" stroke-width="7"/>
+<line x1="510" y1="468" x2="510" y2="624" stroke="#1e293b" stroke-width="7"/>
+<line x1="810" y1="546" x2="1110" y2="546" stroke="#0d9488" stroke-width="11" stroke-linecap="round"/>
+<circle cx="210" cy="546" r="20" fill="#c9a56b" stroke="#856333" stroke-width="2"/><circle cx="210" cy="546" r="8" fill="#5c4322"/><text x="210" y="512" font-size="12.5" font-weight="900" fill="#1e293b" text-anchor="middle">K22</text><circle cx="360" cy="546" r="20" fill="#c9a56b" stroke="#856333" stroke-width="2"/><circle cx="360" cy="546" r="8" fill="#5c4322"/><text x="360" y="512" font-size="12.5" font-weight="900" fill="#1e293b" text-anchor="middle">K21</text><circle cx="510" cy="546" r="20" fill="#c9a56b" stroke="#856333" stroke-width="2"/><circle cx="510" cy="546" r="8" fill="#5c4322"/><text x="510" y="512" font-size="12.5" font-weight="900" fill="#1e293b" text-anchor="middle">K20</text><circle cx="660" cy="546" r="20" fill="#c9a56b" stroke="#856333" stroke-width="2"/><circle cx="660" cy="546" r="8" fill="#5c4322"/><text x="660" y="512" font-size="12.5" font-weight="900" fill="#1e293b" text-anchor="middle">K19</text><circle cx="810" cy="546" r="20" fill="#c9a56b" stroke="#856333" stroke-width="2"/><circle cx="810" cy="546" r="8" fill="#5c4322"/><text x="810" y="512" font-size="12.5" font-weight="900" fill="#1e293b" text-anchor="middle">K18</text><circle cx="960" cy="546" r="20" fill="#c9a56b" stroke="#856333" stroke-width="2"/><circle cx="960" cy="546" r="8" fill="#5c4322"/><text x="960" y="512" font-size="12.5" font-weight="900" fill="#1e293b" text-anchor="middle">K17</text><circle cx="1110" cy="546" r="20" fill="#c9a56b" stroke="#856333" stroke-width="2"/><circle cx="1110" cy="546" r="8" fill="#5c4322"/><text x="1110" y="512" font-size="12.5" font-weight="900" fill="#1e293b" text-anchor="middle">K16</text>
+<circle cx="210" cy="546" r="13" fill="#dc2626" stroke="#fff" stroke-width="2"/><text x="210" y="550" font-size="11" font-weight="900" fill="#fff" text-anchor="middle">+</text>
+<circle cx="510" cy="546" r="13" fill="#1e293b" stroke="#fff" stroke-width="2"/><text x="510" y="550" font-size="11" font-weight="900" fill="#fff" text-anchor="middle">−</text>
+<circle cx="810" cy="546" r="12" fill="#0d9488" stroke="#fff" stroke-width="2"/><text x="810" y="550" font-size="10.5" font-weight="900" fill="#fff" text-anchor="middle">S</text>
+<text x="360" y="552" font-size="13" font-weight="900" fill="#854d0e" text-anchor="middle">빈칸!</text>
+<text x="660" y="552" font-size="13" font-weight="900" fill="#dc2626" text-anchor="middle">✕ 빈칸</text>
+<text x="210" y="592" class="lbl" fill="#dc2626">FSR [+] + 22열</text>
+<text x="510" y="592" class="lbl" fill="#1e293b">10kΩ 다리 + 20열</text>
+<text x="960" y="592" class="lbl" fill="#0f766e">K18(S)—K17(10kΩ)—K16(D33) 연결</text>
+<text x="680" y="660" font-size="12.5" font-weight="800" fill="#0f172a" text-anchor="middle">※ +3.3V(22열)와 −GND(20열) 사이에 빈 구멍 21열이 있어 절대 쇼트 안 남!</text>
+
+<!-- Panel 3: All 4 FSR Coordinate Table -->
+<rect x="36" y="704" width="1328" height="224" rx="12" fill="#fff" stroke="#cbd5e1" stroke-width="1.6"/>
+<text x="58" y="734" class="pt">3) FSR 4개 전체 좌표표 (서로 1줄씩 비워서 배치 · 표준 풀다운이므로 누를수록 전압 상승!)</text>
+<text x="58" y="766" font-family="Consolas, monospace" font-size="13.5" font-weight="700" fill="#1e293b">  • FSR 2 (D33, K행) : ESP32 K16 ── K17(10kΩ↔K20 −GND) ── K18(FSR [S])  |  FSR [+] → K22 (+3.3V)   [L행 비움]</text>
+<text x="58" y="796" font-family="Consolas, monospace" font-size="13.5" font-weight="700" fill="#1e293b">  • FSR 4 (D35, M행) : ESP32 M16 ── M17(10kΩ↔M20 −GND) ── M18(FSR [S])  |  FSR [+] → M22 (+3.3V)   [N행 비움]</text>
+<text x="58" y="826" font-family="Consolas, monospace" font-size="13.5" font-weight="700" fill="#1e293b">  • FSR 1 (D32, R행) : ESP32 L16 ──(절연점퍼)──▶ R18(FSR [S]) ── R17(10kΩ↔R20 −GND) | FSR [+] → R22 (+3.3V) [S행 비움]</text>
+<text x="58" y="856" font-family="Consolas, monospace" font-size="13.5" font-weight="700" fill="#1e293b">  • FSR 3 (D34, T행) : ESP32 N16 ──(절연점퍼)──▶ T18(FSR [S]) ── T17(10kΩ↔T20 −GND) | FSR [+] → T22 (+3.3V) [U행 비움]</text>
+<text x="58" y="896" font-size="12.5" font-weight="800" fill="#0f766e">  ✓ 새 LoLin32 보드에서는 표준 분압(3.3V─FSR─ADC─10kΩ─GND)이므로, 누르면 0 → 1023 정상 상승합니다!</text>
+</svg>

@@ -7,12 +7,13 @@ __pycache__/
 
 # Wi-Fi 비밀번호
 pico/lib/config.py
+esp32/armband_sender/wifi_config.h
 
 # 예전 코드 (참고용, 올리지 않음)
 _archive/
 
-# hands 데이터 (보정, 녹화, 모델, active.json): 각자 다시 만든다. 시뮬 검증 리포트(.md)만 올린다
-hands/data/*
-!hands/data/reports/
-hands/data/reports/*
-!hands/data/reports/*.md
+# main 데이터 (보정, 녹화, 모델, active.json): 각자 다시 만든다. 시뮬 검증 리포트(.md)만 올린다
+main/data/*
+!main/data/reports/
+main/data/reports/*
+!main/data/reports/*.md

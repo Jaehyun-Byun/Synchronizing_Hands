@@ -1,0 +1,1026 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Synchronizing Hands · 대시보드</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ───────────── 왼쪽 메뉴 ───────────── -->
+  <aside class="side">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="12.5" cy="16" r="8"/><circle cx="19.5" cy="16" r="8"/></svg>
+      <div>
+        <div class="brand-name">Synchronizing Hands</div>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="화면">
+      <a href="#demo" data-view="demo" class="active" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2.5"/></svg>시연 디스플레이</a>
+      <a href="#live" data-view="live">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>실시간 모니터</a>
+      <a href="#lab" data-view="lab">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>모델 학습소</a>
+      <a href="#hand" data-view="hand">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>손동작 재현</a>
+    </nav>
+  </aside>
+
+  <!-- ───────────── 본문 ───────────── -->
+  <main class="main">
+    <header class="top">
+      <div class="title">
+        <h1 id="viewTitle">실시간 모니터</h1>
+        <div class="demo-sim-wrap" id="demoSimWrap">
+          <button class="btn sm demo-btn" id="btnDemoSim" type="button" aria-pressed="false">
+            <span class="dot" id="demoSimDot"></span>
+            <span id="demoSimLbl">시뮬레이터</span>
+          </button>
+          <div class="demo-actions" id="demoActionBar" hidden role="group" aria-label="사전 학습 시뮬레이터 동작 선택">
+            <button type="button" class="demo-act active" data-demo="WRENCH"><i style="background:#257de0"></i>렌치 돌리기</button>
+            <button type="button" class="demo-act" data-demo="DRIVER"><i style="background:#8b5cf6"></i>드라이버 돌리기</button>
+            <button type="button" class="demo-act" data-demo="PRESS"><i style="background:#f47230"></i>나사 누르기</button>
+            <button type="button" class="demo-act" data-demo="LIFT"><i style="background:#00b894"></i>들기</button>
+            <button type="button" class="demo-act" data-demo="IDLE"><i style="background:#8e97a6"></i>쉬기</button>
+            <label class="demo-auto"><input type="checkbox" id="chkDemoAuto"><span>자동 순환</span></label>
+          </div>
+        </div>
+      </div>
+      <div id="hubBanner" class="hub-banner" hidden>
+        <span class="dot crit"></span>
+        <span>허브 미연결 · 터미널에서 <code class="mono">uv run python -m main.hub --open</code> 실행 후 <code class="mono">http://127.0.0.1:8765/</code> 접속</span>
+      </div>
+    </header>
+
+    <!-- ════════ 0. 시연 디스플레이 (3대 핵심 시연 허브: ① 동작 학습 · ② 근피로 전달 · ③ 암묵지 교정) ════════ -->
+    <section class="view active" id="view-demo" data-title="시연 디스플레이">
+      <div class="stack">
+        <article class="card demo-stage-card" id="demoStageCard">
+          <!-- 상단 내비게이션 & 상태 스트립 -->
+          <div class="demo-stage-top">
+            <div class="demo-stage-status">
+              <button class="btn sm" id="btnDemoHome" type="button" hidden>← 데모 홈</button>
+              <div class="seg" id="demoSubNav" hidden role="tablist" aria-label="시연 모듈 전환">
+                <button type="button" data-demo-tab="actions">1. 동작 전달</button>
+                <button type="button" data-demo-tab="fatigue">2. 상태 전달</button>
+                <button type="button" data-demo-tab="coach">3. 암묵지 전수</button>
+              </div>
+              <span class="chip crit" id="demoConnChip"><span class="dot crit"></span>주도자 ESP32 대기 중</span>
+              <span class="chip" id="demoModelChip">모델 미학습</span>
+              <span class="chip warn" id="demoPreviewChip" hidden>미리보기</span>
+            </div>
+            <div class="sense-tools">
+              <button class="btn sm" id="btnDemoClearPreview" type="button" hidden>실시간 복귀</button>
+              <button class="btn sm" id="btnDemoToLab" type="button">7동작 학습하기</button>
+              <button class="btn sm primary" id="btnDemoFullscreen" type="button">전체화면 시연</button>
+            </div>
+          </div>
+
+          <!-- ── 0-0. 데모 메인 런처: 3가지 핵심 시연 대형 카드 ── -->
+          <div class="demo-hub" id="demoHome">
+            <div class="demo-hub-head">
+              <span class="demo-eyebrow">SYNCHRONIZING HANDS · LIVE INTERACTIVE DEMO</span>
+              <h2>시연할 기능을 선택하세요</h2>
+              <p class="muted">7채널 암밴드(EMG ×2 · FSR ×4 · IMU ×1)와 보조자 손목 원형 시계(GC9A01)로 3가지 핵심 가치를 실시간 시연합니다.</p>
+            </div>
+            <div class="demo-hub-grid">
+              <!-- 카드 1: 동작 학습 -->
+              <button type="button" class="hub-card hc-actions" data-demo-tab="actions">
+                <div class="hc-top">
+                  <span class="hc-num mono">DEMO 01</span>
+                  <span class="hc-ic"><svg viewBox="0 0 24 24"><path d="M14 4l6 6-3 3-6-6 3-3zM12 8l-8 8v4h4l8-8"/></svg></span>
+                </div>
+                <h3>1. 동작 전달</h3>
+                <p>주도자(나)의 4가지 핵심 동작을 실시간 인식해, 보조자 손목 시계 알림과 맞춤 협업 대응으로 즉시 연결합니다.</p>
+                <div class="hc-tags">
+                  <span>드라이버 돌리기</span><span>아래서 받히기</span><span>힘주어 누르기</span><span>손가락 0·1·5</span>
+                </div>
+                <div class="hc-cta">시연 시작하기 →</div>
+              </button>
+
+              <!-- 카드 2: 근피로 전달 -->
+              <button type="button" class="hub-card hc-fatigue" data-demo-tab="fatigue">
+                <div class="hc-top">
+                  <span class="hc-num mono">DEMO 02</span>
+                  <span class="hc-ic"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg></span>
+                </div>
+                <h3>2. 상태 전달</h3>
+                <p>큰 물건을 둘이 양쪽에서 받칩니다. 주도자(나)의 근피로가 심해질수록 화면 속 손이 지치고, 보조자에게 가는 진동이 세집니다.</p>
+                <div class="hc-tags">
+                  <span>일자 피로 막대 0→100%</span><span>EMG MDF · 효율</span><span>IMU 6–12Hz 떨림</span>
+                </div>
+                <div class="hc-cta">시연 시작하기 →</div>
+              </button>
+
+              <!-- 카드 3: 암묵지 교정 -->
+              <button type="button" class="hub-card hc-coach" data-demo-tab="coach">
+                <div class="hc-top">
+                  <span class="hc-num mono">DEMO 03</span>
+                  <span class="hc-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.3 2.3 4.8-5.2"/></svg></span>
+                </div>
+                <h3>3. 암묵지 전수</h3>
+                <p>"날 따라해봐요" — 내가 드라이버를 돌릴 때 보조자의 잘못된 동작을 실시간 비교해 틀린 부위를 즉각 교정합니다.</p>
+                <div class="hc-tags">
+                  <span>축 기울어짐 (+10°)</span><span>손목 과긴장</span><span>파지 부족 → 교정 완료</span>
+                </div>
+                <div class="hc-cta">시연 시작하기 →</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- ── 0-1. DEMO 1: 동작 학습 (4가지 동작 · 7상태 50:50 시연) ── -->
+          <div class="demo-pane" id="demoPane-actions" hidden>
+            <div class="demo-split">
+              <div class="demo-half demo-person-pane">
+                <div class="demo-pane-hd">
+                  <div>
+                    <span class="demo-eyebrow">DEMO 01 · ASSISTANT COLLABORATIVE RESPONSE</span>
+                    <h3>가상 보조자 — 실시간 협업 대응</h3>
+                  </div>
+                  <span class="muted">주도자(나) 동작 수신 → 맞춤 보조 수행</span>
+                </div>
+                <div class="demo-canvas-wrap">
+                  <canvas id="assistantCanvas" class="demo-canvas" aria-label="삼두 MCU, 팔뚝 암밴드, 손목 시계를 착용한 가상 보조자"></canvas>
+                </div>
+              </div>
+
+              <div class="demo-half demo-watch-pane">
+                <div class="demo-pane-hd">
+                  <div>
+                    <span class="demo-eyebrow">WRIST DISPLAY · GC9A01 LIVE</span>
+                    <h3>보조자 손목 시계 디스플레이</h3>
+                  </div>
+                  <span class="chip" id="demoVibChip">진동 대기</span>
+                </div>
+
+                <div class="demo-watch-center">
+                  <canvas id="watchStageCanvas" class="demo-watch-cv" aria-label="보조자 손목 원형 시계 디스플레이"></canvas>
+                  <div class="demo-cue-box">
+                    <div class="demo-cue-title" id="demoCueTitle">대기 중</div>
+                    <p class="demo-cue-desc" id="demoCueDesc">주도자가 동작을 수행하면 보조자 손목 시계와 진동이 즉시 동기화됩니다.</p>
+                    <div class="demo-cue-stats mono">
+                      <span>신뢰도 <b id="demoCueConf">--</b></span>
+                      <span>근력·압력 <b id="demoCueForce">--</b></span>
+                      <span>추론 <b id="demoCueMs">--</b></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="demo-prob-bar">
+              <div class="sub-hd" style="margin-bottom:8px">
+                <b>주도자(나)의 4가지 동작 (실시간 인식 · 클릭 시 보조자 협업 대응 시뮬레이션)</b>
+                <span class="muted">① 드라이버→고정 · ② 받히기→조립 · ③ 누르기→지지 · ④ 0·1·5→정지·대기·진행</span>
+              </div>
+              <div class="demo-prob-grid" id="demoProbGrid"></div>
+            </div>
+          </div>
+
+          <!-- ── 0-2. DEMO 2: 근피로 실시간 전달 ── -->
+          <div class="demo-pane" id="demoPane-fatigue" hidden>
+            <div class="demo-ctrl-bar">
+              <div class="demo-ctrl-left">
+                <button class="btn primary" id="btnFatigueHold" type="button">▶ 무거운 물체 들기 시뮬레이션</button>
+                <button class="btn" id="btnFatigueRest" type="button">힘 빼기 (회복)</button>
+                <button class="btn sm" id="btnFatigueReset" type="button">0% 초기화</button>
+              </div>
+              <label class="fchip"><input type="checkbox" id="chkFatigueLive" checked><span>실제 ESP32 힘(EMG+FSR) 자동 연동</span></label>
+            </div>
+
+            <div class="demo-split">
+              <div class="demo-half demo-person-pane">
+                <div class="demo-pane-hd">
+                  <div>
+                    <span class="demo-eyebrow">DEMO 02 / CARRYING TOGETHER</span>
+                    <h3>함께 받치기: 보조자(나) 와 주도자의 손</h3>
+                  </div>
+                  <span class="chip" id="fatigueStateChip">안정 · 대기</span>
+                </div>
+                <div class="demo-canvas-wrap">
+                  <canvas id="fatigueAssistantCanvas" class="demo-canvas" aria-label="보조자와 주도자의 손이 큰 물체를 양쪽에서 받치고, 주도자가 지칠수록 보조자 손목에 진동이 오는 애니메이션"></canvas>
+                </div>
+              </div>
+
+              <div class="demo-half demo-watch-pane">
+                <div class="demo-pane-hd">
+                  <div>
+                    <span class="demo-eyebrow">LEADER FATIGUE TO ASSISTANT VIBRATION</span>
+                    <h3>주도자 근피로와 보조자 진동</h3>
+                  </div>
+                  <span class="chip" id="fatigueAlertChip">정상 구간</span>
+                </div>
+
+                <div class="fatigue-panel">
+                  <!-- 선형 일자 근피로 막대 -->
+                  <div class="fatigue-bar-card">
+                    <div class="fb-head">
+                      <div>
+                        <span class="fb-lbl">주도자 근피로 지수</span>
+                        <div class="fb-sub" id="fatigueDesc">물체를 계속 들고 있으면 근피로가 선형으로 누적되며 80%에서 교대 알림이 울립니다.</div>
+                      </div>
+                      <div class="fb-pct mono" id="fatiguePctBig">0%</div>
+                    </div>
+                    <div class="fb-track">
+                      <div class="fb-fill" id="fatigueBarFill"></div>
+                      <div class="fb-mark" style="left:50%"><span>주의 50%</span></div>
+                      <div class="fb-mark crit" style="left:80%"><span>교대 80%</span></div>
+                    </div>
+                  </div>
+
+                  <!-- 3대 생리 피로 지표 -->
+                  <div class="bio-grid">
+                    <div class="bio-card">
+                      <span>EMG 중앙주파수 (MDF)</span>
+                      <b class="mono" id="bioMdf">118 Hz</b>
+                      <em id="bioMdfSub">기준 대비 0%</em>
+                    </div>
+                    <div class="bio-card">
+                      <span>EMG / FSR 근효율</span>
+                      <b class="mono" id="bioRatio">1.00×</b>
+                      <em id="bioRatioSub">안정적 수축</em>
+                    </div>
+                    <div class="bio-card">
+                      <span>IMU 떨림 (6–12 Hz)</span>
+                      <b class="mono" id="bioTremor">1.8°/s</b>
+                      <em id="bioTremorSub">미세 진전 없음</em>
+                    </div>
+                  </div>
+
+                  <!-- 하단 원형 시계 미러 + 알림 요약 -->
+                  <div class="fatigue-watch-row">
+                    <canvas id="fatigueWatchCanvas" class="demo-watch-sm" aria-label="근피로 교대 알림 손목 시계"></canvas>
+                    <div class="fw-txt">
+                      <b id="fatigueWatchTitle">보조자 시계 · 정상 대기</b>
+                      <p id="fatigueWatchSub">주도자가 물체를 계속 들고 있는 동안 부하율이 원형 링으로 전송됩니다. 80%를 넘기면 빨간 링 + 강한 손목 진동으로 즉시 교대를 요청합니다.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── 0-3. DEMO 3: 암묵지 교정 ("날 따라해봐요" · 숙련자 vs 보조자) ── -->
+          <div class="demo-pane" id="demoPane-coach" hidden>
+            <div class="demo-ctrl-bar">
+              <div class="demo-ctrl-left coach-pills" id="coachScenarioBar" role="group" aria-label="보조자 오류 시나리오 선택">
+                <button type="button" class="coach-pill active" data-coach="tilt"><i style="background:#ef4444"></i>① 축 기울어짐 (+10°)</button>
+                <button type="button" class="coach-pill" data-coach="tense"><i style="background:#f97316"></i>② 손목 과긴장 (CCI↑)</button>
+                <button type="button" class="coach-pill" data-coach="weak"><i style="background:#eab308"></i>③ 힘 부족 · 미끄러짐</button>
+                <button type="button" class="coach-pill ok" data-coach="ok"><i style="background:#10b981"></i>✓ 교정 완료 (동기화)</button>
+              </div>
+              <button class="btn primary sm" id="btnCoachAuto" type="button">▶ 자동 스토리 재생 (①→②→③→✓)</button>
+            </div>
+
+            <!-- 왼쪽: 가상 보조자 (실시간 오류 하이라이트) / 오른쪽: 보조자 손목 시계 + 교정 진단 -->
+            <div class="demo-split">
+              <div class="demo-half demo-person-pane">
+                <div class="demo-pane-hd">
+                  <div>
+                    <span class="demo-eyebrow">DEMO 03 · ASSISTANT LIVE ERROR DETECTION</span>
+                    <h3>가상 보조자 — 실시간 오류 감지 &amp; 교정</h3>
+                  </div>
+                  <span class="chip crit" id="coachErrChip">⚠ 축 기울어짐 (+10°)</span>
+                </div>
+                <div class="demo-canvas-wrap">
+                  <canvas id="coachAssistantCanvas" class="demo-canvas" aria-label="잘못된 부위가 실시간으로 표시되는 보조자"></canvas>
+                </div>
+              </div>
+
+              <div class="demo-half demo-watch-pane">
+                <div class="demo-pane-hd">
+                  <div>
+                    <span class="demo-eyebrow">WRIST COACHING &amp; REAL-TIME DIAGNOSIS</span>
+                    <h3>보조자 손목 시계 · 교정 진단</h3>
+                  </div>
+                  <span class="chip" id="coachWatchTag">진동 · 축 수평 ↙</span>
+                </div>
+
+                <div class="coach-right-stack">
+                  <div class="coach-right-top">
+                    <div class="coach-watch-box">
+                      <canvas id="coachWatchCanvas" class="demo-watch-md" aria-label="보조자 시계 실시간 교정 화살표"></canvas>
+                    </div>
+
+                    <div class="coach-cmp-bars">
+                      <div class="sub-hd" style="margin-bottom:4px">
+                        <b>숙련자(나) 기준 vs 보조자</b>
+                      </div>
+                      <div class="cc-item">
+                        <div class="cc-h"><span>회전축 편차 (IMU)</span><b class="mono" id="ccAxisTxt">+10° (기준 ≤5°)</b></div>
+                        <div class="cc-track"><i id="ccAxisBar"></i></div>
+                      </div>
+                      <div class="cc-item">
+                        <div class="cc-h"><span>손목 과긴장 (EMG CCI)</span><b class="mono" id="ccCciTxt">0.26 (기준 ≤0.30)</b></div>
+                        <div class="cc-track"><i id="ccCciBar"></i></div>
+                      </div>
+                      <div class="cc-item">
+                        <div class="cc-h"><span>파지 압력 (FSR)</span><b class="mono" id="ccGripTxt">48% (기준 40~60%)</b></div>
+                        <div class="cc-track"><i id="ccGripBar"></i></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="coach-diag-card" id="coachDiagCard">
+                    <div class="cd-top">
+                      <span class="cd-score mono" id="coachSyncScore">58점</span>
+                      <b id="coachWrongTitle">① 회전축이 숙련자보다 +10° 위로 기울어짐</b>
+                    </div>
+                    <div class="cd-row">
+                      <span class="cd-k bad">틀린 이유</span>
+                      <p id="coachWrongDetail">드라이버 손잡이가 위쪽으로 들리며 단축성(R_uni)이 0.61로 떨어졌습니다. 이 상태로 돌리면 나사 머리가 뭉개지거나 손목에 무리가 갑니다.</p>
+                    </div>
+                    <div class="cd-row">
+                      <span class="cd-k fix">교정 방법</span>
+                      <p id="coachFixAction">팔꿈치를 살짝 내려 빨간 드라이버 축을 초록 기준선(0° 수평)에 맞추세요. 손목 시계의 아래쪽 교정 화살표가 사라질 때까지 내리면 됩니다.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ════════ 1. 실시간 모니터 (일렬 3단 구성) ════════ -->
+    <section class="view" id="view-live" data-title="실시간 모니터">
+      <div class="stack">
+
+        <!-- ── 1칸: 센싱 신호 체크 (왼쪽 팔뚝 암밴드 · 오른쪽 7채널 신호 그래프) ── -->
+        <section class="row-sense">
+          <article class="card bodymap-card">
+            <div class="card-h">
+              <div><h2 class="card-t">ESP32 암밴드 센서 <span class="muted mono" style="font-size:12px;font-weight:500">EMG ×2 · FSR ×4 · IMU ×1</span></h2></div>
+              <div class="sense-hd-r">
+                <div class="seq-legend"><span class="mono">0</span><i></i><span class="mono">1.5</span></div>
+                <span class="disc-legend"><i class="dot crit"></i>미연결</span>
+              </div>
+            </div>
+
+            <div class="bodymap-wrap">
+              <svg id="bodymap" viewBox="0 0 760 400" role="img" aria-label="오른팔 팔뚝 암밴드 센서 배치 (0° 손바닥 EMG1 상단 기준)">
+                <!-- ① 왼쪽: 팔뚝 단면 360° 링 (0° 손바닥 EMG1이 위쪽 12시 방향!) -->
+                <g transform="translate(200 198)">
+                  <text class="map-cap" x="0" y="-172" text-anchor="middle">팔뚝 단면 (오른팔 · 암밴드 360°)</text>
+                  <!-- 각도 가이드 원 & 방향 라벨 -->
+                  <circle class="arm-outer" r="118"/>
+                  <circle class="arm-skin" r="88"/>
+                  <circle class="arm-core" r="34"/>
+                  <text class="map-lbl strong" x="0" y="-144" text-anchor="middle">0° 손바닥</text>
+                  <text class="map-lbl" x="0" y="154" text-anchor="middle">180° 손등</text>
+                  <text class="map-lbl" x="-136" y="-2" text-anchor="end">90°</text>
+                  <text class="map-lbl" x="-136" y="12" text-anchor="end">엄지쪽</text>
+                  <text class="map-lbl muted-svg" x="134" y="-6" text-anchor="start">270° 새끼쪽</text>
+                  <text class="map-lbl muted-svg" x="134" y="10" text-anchor="start">(벨크로)</text>
+
+                  <!-- 270° 벨크로 표시 (오른쪽, 비센서) -->
+                  <rect class="velcro-mark" x="110" y="-22" width="16" height="44" rx="5"/>
+
+                  <!-- 0° 손바닥(위): EMG1 폄근 -->
+                  <g class="sens disc" data-ch="emg1" tabindex="0" role="button" aria-label="EMG1 폄근 (0° 손바닥 · 위)" transform="translate(0 -106)">
+                    <rect class="emg" id="emg-1" x="-28" y="-13" width="56" height="26" rx="8"/>
+                    <circle class="el" cx="-13" cy="0" r="3.2"/><circle class="el" cx="0" cy="0" r="3.2"/><circle class="el" cx="13" cy="0" r="3.2"/>
+                    <text class="ab-val" id="abV-emg1" x="0" y="-20" text-anchor="middle">EMG1 · 미연결</text>
+                  </g>
+
+                  <!-- 180° 손등(아래): EMG2 굽힘근 -->
+                  <g class="sens disc" data-ch="emg2" tabindex="0" role="button" aria-label="EMG2 굽힘근 (180° 손등 · 아래)" transform="translate(0 106)">
+                    <rect class="emg" id="emg-2" x="-28" y="-13" width="56" height="26" rx="8"/>
+                    <circle class="el" cx="-13" cy="0" r="3.2"/><circle class="el" cx="0" cy="0" r="3.2"/><circle class="el" cx="13" cy="0" r="3.2"/>
+                    <text class="ab-val" id="abV-emg2" x="0" y="29" text-anchor="middle">EMG2 · 미연결</text>
+                  </g>
+
+                  <!-- 90° 엄지쪽(왼쪽): IMU 6축 (0x68) -->
+                  <g class="sens disc" data-ch="imu" tabindex="0" role="button" aria-label="IMU 암밴드 (90° · 0x68)" transform="translate(-106 0)">
+                    <rect class="imu" id="imu-box" x="-24" y="-20" width="48" height="40" rx="9"/>
+                    <g id="imuGauge"><line x1="-13" y1="0" x2="13" y2="0"/><circle r="2.5"/></g>
+                    <text class="ab-val" id="abV-imu" x="0" y="34" text-anchor="middle">IMU · 미연결</text>
+                  </g>
+
+                  <!-- 45° (좌상): FSR1 -->
+                  <g class="sens fsr disc" data-ch="fmg1" tabindex="0" role="button" aria-label="암밴드 FSR1 (45°)" transform="translate(-75 -75)">
+                    <circle class="halo" id="fsrH-1" r="18"/><circle class="tipdot" id="fmg-1" r="14"/>
+                    <text class="ab-num" x="0" y="4" text-anchor="middle">1</text>
+                    <text class="ab-val" id="abV-fmg1" x="-22" y="-12" text-anchor="end">FSR1 · 미연결</text>
+                  </g>
+
+                  <!-- 135° (좌하): FSR3 (기존 2 자리) -->
+                  <g class="sens fsr disc" data-ch="fmg3" tabindex="0" role="button" aria-label="암밴드 FSR3 (135°)" transform="translate(-75 75)">
+                    <circle class="halo" id="fsrH-3" r="18"/><circle class="tipdot" id="fmg-3" r="14"/>
+                    <text class="ab-num" x="0" y="4" text-anchor="middle">3</text>
+                    <text class="ab-val" id="abV-fmg3" x="-22" y="18" text-anchor="end">FSR3 · 미연결</text>
+                  </g>
+
+                  <!-- 225° (우하): FSR4 (기존 3 자리) -->
+                  <g class="sens fsr disc" data-ch="fmg4" tabindex="0" role="button" aria-label="암밴드 FSR4 (225°)" transform="translate(75 75)">
+                    <circle class="halo" id="fsrH-4" r="18"/><circle class="tipdot" id="fmg-4" r="14"/>
+                    <text class="ab-num" x="0" y="4" text-anchor="middle">4</text>
+                    <text class="ab-val" id="abV-fmg4" x="22" y="18">FSR4 · 미연결</text>
+                  </g>
+
+                  <!-- 315° (우상): FSR2 (기존 4 자리) -->
+                  <g class="sens fsr disc" data-ch="fmg2" tabindex="0" role="button" aria-label="암밴드 FSR2 (315°)" transform="translate(75 -75)">
+                    <circle class="halo" id="fsrH-2" r="18"/><circle class="tipdot" id="fmg-2" r="14"/>
+                    <text class="ab-num" x="0" y="4" text-anchor="middle">2</text>
+                    <text class="ab-val" id="abV-fmg2" x="22" y="-12">FSR2 · 미연결</text>
+                  </g>
+
+                  <!-- 중앙 요약 -->
+                  <text class="map-lbl strong" x="0" y="-4" text-anchor="middle">ARM</text>
+                  <text class="map-lbl" id="armCenterRoll" x="0" y="12" text-anchor="middle">0°</text>
+                </g>
+
+                <!-- ② 오른쪽: 펼친 TPU 암밴드 전개도 (hardware/emg_band 실측 배치 순서) -->
+                <g transform="translate(392 48)">
+                  <text class="map-cap" x="172" y="0" text-anchor="middle">펼친 암밴드 전개도 (TPU 95A · 바깥면)</text>
+                  <rect class="band-flat" x="8" y="18" width="336" height="148" rx="16"/>
+                  <text class="map-lbl muted-svg" x="348" y="34" text-anchor="end">팔꿈치 쪽 ↑</text>
+                  <text class="map-lbl muted-svg" x="348" y="156" text-anchor="end">손목 쪽 ↓</text>
+
+                  <!-- 루프 벨크로 -->
+                  <rect class="velcro-mark" x="16" y="30" width="30" height="124" rx="6"/>
+                  <text class="map-lbl muted-svg" x="31" y="96" text-anchor="middle" transform="rotate(-90 31 96)">벨크로</text>
+
+                  <!-- 순서: FSR2(315°) → EMG1(0°) → FSR1(45°) → IMU(90°) → FSR3(135°) → EMG2(180°) → FSR4(225°) -->
+                  <g class="sens disc" data-ch="fmg2" tabindex="0" role="button" transform="translate(68 92)">
+                    <circle class="tipdot" id="flat-fmg2" r="15"/>
+                    <text class="ab-num" x="0" y="4" text-anchor="middle">2</text>
+                    <text class="map-lbl" x="0" y="34" text-anchor="middle">FSR2</text>
+                    <text class="map-none" x="0" y="47" text-anchor="middle">315°</text>
+                  </g>
+                  <g class="sens disc" data-ch="emg1" tabindex="0" role="button" transform="translate(110 92)">
+                    <rect class="emg" id="flat-emg1" x="-14" y="-34" width="28" height="68" rx="6"/>
+                    <circle class="el" cx="0" cy="-16" r="2.8"/><circle class="el" cx="0" cy="0" r="2.8"/><circle class="el" cx="0" cy="16" r="2.8"/>
+                    <text class="map-lbl strong" x="0" y="50" text-anchor="middle">EMG1</text>
+                    <text class="map-none" x="0" y="63" text-anchor="middle">0°</text>
+                  </g>
+                  <g class="sens disc" data-ch="fmg1" tabindex="0" role="button" transform="translate(152 92)">
+                    <circle class="tipdot" id="flat-fmg1" r="15"/>
+                    <text class="ab-num" x="0" y="4" text-anchor="middle">1</text>
+                    <text class="map-lbl" x="0" y="34" text-anchor="middle">FSR1</text>
+                    <text class="map-none" x="0" y="47" text-anchor="middle">45°</text>
+                  </g>
+                  <g class="sens disc" data-ch="imu" tabindex="0" role="button" transform="translate(194 92)">
+                    <rect class="imu" id="flat-imu" x="-18" y="-22" width="36" height="44" rx="7"/>
+                    <text class="map-lbl strong" x="0" y="4" text-anchor="middle">IMU</text>
+                    <text class="map-none" x="0" y="47" text-anchor="middle">90°</text>
+                  </g>
+                  <g class="sens disc" data-ch="fmg3" tabindex="0" role="button" transform="translate(236 92)">
+                    <circle class="tipdot" id="flat-fmg3" r="15"/>
+                    <text class="ab-num" x="0" y="4" text-anchor="middle">3</text>
+                    <text class="map-lbl" x="0" y="34" text-anchor="middle">FSR3</text>
+                    <text class="map-none" x="0" y="47" text-anchor="middle">135°</text>
+                  </g>
+                  <g class="sens disc" data-ch="emg2" tabindex="0" role="button" transform="translate(278 92)">
+                    <rect class="emg" id="flat-emg2" x="-14" y="-34" width="28" height="68" rx="6"/>
+                    <circle class="el" cx="0" cy="-16" r="2.8"/><circle class="el" cx="0" cy="0" r="2.8"/><circle class="el" cx="0" cy="16" r="2.8"/>
+                    <text class="map-lbl strong" x="0" y="50" text-anchor="middle">EMG2</text>
+                    <text class="map-none" x="0" y="63" text-anchor="middle">180°</text>
+                  </g>
+                  <g class="sens disc" data-ch="fmg4" tabindex="0" role="button" transform="translate(320 92)">
+                    <circle class="tipdot" id="flat-fmg4" r="15"/>
+                    <text class="ab-num" x="0" y="4" text-anchor="middle">4</text>
+                    <text class="map-lbl" x="0" y="34" text-anchor="middle">FSR4</text>
+                    <text class="map-none" x="0" y="47" text-anchor="middle">225°</text>
+                  </g>
+
+                  <!-- LoLin32 Lite 7채널 배선 안내 -->
+                  <g transform="translate(8 192)">
+                    <rect x="0" y="0" width="336" height="114" rx="12" fill="#f7f8fa" stroke="#e5e8ee"/>
+                    <text class="map-cap" x="18" y="26">LoLin32 Lite 암밴드 배선 (7채널 · ADC1 + I2C)</text>
+                    <text class="map-lbl" x="18" y="49">• EMG 2ch : VP(36) · VN(39) — 1 kHz</text>
+                    <text class="map-lbl" x="18" y="71">• FSR 4ch : 32 · 33 · 34 · 35 — 100 Hz (10kΩ 풀다운)</text>
+                    <text class="map-lbl" x="18" y="93">• IMU 1ch (0x68) : SDA 25 · SCL 26 — 100 Hz</text>
+                  </g>
+                </g>
+              </svg>
+            </div>
+
+            <div class="map-slot">
+              <div class="map-sum" id="mapSum">
+                <div class="ms"><span>EMG1 · EMG2</span><b id="sEmg">미연결</b><i class="mbar"><i id="sEmgB"></i></i></div>
+                <div class="ms"><span>암밴드 FSR 평균</span><b id="sFmg">미연결</b><i class="mbar"><i id="sFmgB"></i></i></div>
+                <div class="ms"><span>FSR 최대 · 활성</span><b id="sFsrMax">미연결</b><i class="mbar"><i id="sFsrMaxB"></i></i></div>
+                <div class="ms"><span>IMU ω∥ (0x68)</span><b id="sImu">미연결</b><i class="mbar"><i id="sImuB"></i></i></div>
+              </div>
+              <aside class="detail" id="detail" hidden aria-live="polite">
+                <div class="detail-h">
+                  <div><div class="card-tag" id="dTag">FSR402 · 암밴드</div><h3 id="dTitle">FSR1 (45°)</h3><p id="dSub">MCP3008 CH0</p></div>
+                  <button class="icon-btn" id="dClose" type="button" aria-label="상세 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+                </div>
+                <dl class="kv" id="dRows"></dl>
+                <div class="detail-side">
+                  <canvas id="dSpark" class="spark"></canvas>
+                </div>
+              </aside>
+            </div>
+
+            <div class="sense-foot">
+              <span class="hint" id="senseStatusHint">실제 암밴드 Pico 신호 대기 중 · 센서를 클릭하면 상세 파형이 열립니다</span>
+              <div class="sense-tools">
+                <button class="btn sm" id="btnCalQuick" type="button">개인 보정</button>
+              </div>
+            </div>
+            <div class="cal-inline" id="calInline" hidden>
+              <div class="cal-bar"><i id="calBar"></i><span class="mono" id="calMsg">보정 준비</span></div>
+            </div>
+          </article>
+
+          <article class="card signals-card">
+            <div class="card-h">
+              <div><h2 class="card-t">실시간 센서 신호</h2></div>
+              <div class="legend">
+                <span class="lg"><i class="sw win2"></i>0.25s 파지창</span>
+                <span class="lg"><i class="sw win1"></i>1.50s 회전창</span>
+                <span class="lg"><i class="sw band"></i>±15°/s</span>
+              </div>
+            </div>
+            <canvas id="strips" class="strips" aria-label="최근 센서 신호"></canvas>
+          </article>
+        </section>
+
+        <!-- ── 2칸: 동작 인식 모델 · 알고리즘 실시간 테스트 ── -->
+        <article class="card test-card">
+          <div class="card-h">
+            <div><h2 class="card-t">동작 인식 모델 · 알고리즘 테스트 <span class="chip" id="liveSrcChip">Pico 대기</span></h2></div>
+            <div class="test-bar">
+              <label class="field inline">
+                <span>적용 모델</span>
+                <select id="modelSelect">
+                  <option value="">물리 문턱 단독 (학습 전)</option>
+                </select>
+              </label>
+              <button class="btn sm" id="btnGotoLab" type="button">모델 학습소 열기</button>
+            </div>
+          </div>
+
+          <!-- 필터 · 모듈 스위치 + 명시적 가상 신호 테스트 토글(기본 OFF!) -->
+          <div class="filter-strip">
+            <div class="filter-group" role="group" aria-label="필터링 및 판별 모듈">
+              <span class="fg-lbl">필터 · 모듈</span>
+              <label class="fchip"><input type="checkbox" id="fltHpf" checked><span>20 Hz HPF</span></label>
+              <label class="fchip"><input type="checkbox" id="fltNotch" checked><span>60 Hz 노치</span></label>
+              <label class="fchip"><input type="checkbox" id="fltGate" checked><span>1차 물리 게이트</span></label>
+              <label class="fchip"><input type="checkbox" id="fltHyst" checked><span>비대칭 히스테리시스</span></label>
+            </div>
+            <div class="sim-optin">
+              <label class="fchip sim-toggle"><input type="checkbox" id="chkSimMode"><span>가상 피코 신호로 테스트 (Pico 없을 때만)</span></label>
+              <select id="simActionSelect" class="mini-sel" hidden aria-label="가상 테스트 동작">
+                <option value="WRENCH_RATCHET">렌치 · 라쳇 (파워그립)</option>
+                <option value="WRENCH_THUMB_PUSH">렌치 · 엄지밀기 (N_tip=1)</option>
+                <option value="WRENCH_SLOW_SPANNER">렌치 · 느린 스패너 (재파지)</option>
+                <option value="GRIP_STILL">잡기 · 판 잡고 버티기</option>
+                <option value="WAVE_EMPTY">빈손 흔듦 (+전극·60Hz 잡음)</option>
+                <option value="OTHER_TOOL_HAMMER">고무망치 두드리기</option>
+                <option value="IDLE">쉬기</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 3단 실시간 작동 시각화 -->
+          <div class="model-body">
+            <!-- 왼쪽: Feature Space + 4단계 관문 -->
+            <div class="mb-space">
+              <div class="sub-hd">
+                <b>Feature Space 실시간 위치</b>
+                <span class="muted" id="spaceMeta">2D 투영 보기 · 실제 모델 분류는 29차원(v3)</span>
+              </div>
+              <canvas id="scatter" class="scatter-live" aria-label="특징 공간 실시간 위치"></canvas>
+              <div class="legend" id="scatterLegend"></div>
+              <ol class="pipe-mini" aria-label="4단계 신호 처리 통과 상태">
+                <li id="pm1"><span class="pm-n">1</span><b>신호 입력</b><em id="pm1v">대기 중</em></li>
+                <li id="pm2"><span class="pm-n">2</span><b>파지 확인</b><em id="pm2v">--</em></li>
+                <li id="pm3"><span class="pm-n">3</span><b>단축 회전</b><em id="pm3v">--</em></li>
+                <li id="pm4"><span class="pm-n">4</span><b>RF · 안정화</b><em id="pm4v">--</em></li>
+              </ol>
+            </div>
+
+            <!-- 중앙: 판단 결과 + 원인 진단 -->
+            <div class="mb-diag">
+              <div class="dec-main compact">
+                <div class="dec-icon" id="decIcon" aria-hidden="true"></div>
+                <div class="dec-txt">
+                  <div class="dec-name" id="decName">신호 대기 중</div>
+                  <div class="dec-en mono" id="decEn">WAITING FOR PICO</div>
+                </div>
+                <span class="chip" id="decChip">미연결</span>
+              </div>
+
+              <div class="pbar">
+                <div class="pbar-h"><span class="mono" id="pLabel">P(WRENCH)</span><b class="mono" id="pVal">--</b></div>
+                <div class="pbar-track">
+                  <div class="pbar-fill" id="pFill"></div>
+                  <div class="pbar-th off" id="pThOff" title="꺼짐 문턱"><span class="mono">0.35</span></div>
+                  <div class="pbar-th" id="pTh"><span class="mono">0.65</span></div>
+                </div>
+              </div>
+
+              <div class="votes-h"><span id="voteRule">비대칭 히스테리시스 · ON 0.65×5 / OFF 0.35×5</span><b class="mono" id="voteSum">--</b></div>
+              <div class="votes" id="votes"></div>
+
+              <!-- 판단 근거 & 괴리 원인 진단기 -->
+              <div class="diag-box" id="diagBox" aria-live="polite">
+                <div class="diag-h">
+                  <b id="diagTitle">숙련자 Pico 연결 대기 중</b>
+                  <span class="mono" id="diagTag">IDLE</span>
+                </div>
+                <p id="diagDesc">숙련자 Pico가 UDP 6100으로 패킷을 보내면 실시간 판단 근거와 게이트 차단 원인이 여기에 표시됩니다.</p>
+                <div class="diag-fix" id="diagFix" hidden></div>
+              </div>
+
+              <!-- 핵심 물리 지표 5개 -->
+              <div class="eqs" id="eqs"></div>
+            </div>
+
+            <!-- 오른쪽: 보조자 원형 LED/LCD 실제 화면 -->
+            <div class="mb-partner">
+              <div class="sub-hd">
+                <b>보조자 화면 (GC9A01)</b>
+                <span class="chip crit" id="partnerChip"><span class="dot crit"></span>미연결</span>
+              </div>
+              <div class="pm-col">
+                <div class="lcd"><canvas id="partner" aria-label="보조자 원형 화면 상태"></canvas></div>
+                <dl class="kv">
+                  <div><dt>표시 상태</dt><dd id="pmState">연결 없음 (NO LINK)</dd></div>
+                  <div><dt>전송 패킷</dt><dd class="mono" id="pmAge">--</dd></div>
+                  <div><dt>왕복 RTT</dt><dd class="mono" id="pmRtt">--</dd></div>
+                  <div><dt>추론 시간</dt><dd class="mono" id="pmInfer">--</dd></div>
+                </dl>
+                <button class="btn sm full" id="btnTestIcon" type="button">보조자 테스트 아이콘 보내기</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="cmp-strip">
+            <div class="sub-hd">
+              <b>최근 15초 판단 흐름</b>
+              <div class="legend" id="classLegend"></div>
+            </div>
+            <canvas id="timeline" class="timeline" aria-label="최근 판단 기록"></canvas>
+          </div>
+        </article>
+
+        <!-- ── 3칸: Wi-Fi 연결 체크 & 양방향 통신 디버깅 ── -->
+        <article class="card wifi-card">
+          <div class="card-h">
+            <div><h2 class="card-t">Wi-Fi 연결 체크 · 양방향 통신 디버깅</h2></div>
+            <span class="chip crit" id="netOverall"><span class="dot crit"></span>Pico 미연결</span>
+          </div>
+
+          <div class="topo">
+            <div class="node err" id="nodeSender">
+              <div class="node-h">
+                <span class="dot crit" id="dotSender"></span>
+                <b>숙련자 Pico 2 WH</b>
+                <span class="badge mono">SENDER</span>
+              </div>
+              <dl class="kv compact">
+                <div><dt>감지된 IP</dt><dd class="mono" id="ipSenderTxt">미연결</dd></div>
+                <div><dt>송신 스트림</dt><dd class="mono">UDP → 6100 ('W1' 50Hz)</dd></div>
+                <div><dt>수신률 · 손실</dt><dd class="mono" id="wSenderStat">0.0 pkt/s</dd></div>
+              </dl>
+            </div>
+
+            <div class="link-arr err" id="link1">
+              <span class="link-dir mono">UDP 6100 →</span>
+              <div class="link-line"><i></i></div>
+              <span class="link-st" id="link1Txt">수신 패킷 없음</span>
+            </div>
+
+            <div class="node hub" id="nodePc">
+              <div class="node-h">
+                <span class="dot acc" id="dotPc"></span>
+                <b>노트북 PC (실제 Wi-Fi IP)</b>
+                <span class="badge acc mono">HOST</span>
+              </div>
+              <dl class="kv compact">
+                <div><dt>실제 PC IP</dt><dd class="mono" id="ipPcTxt">확인 중...</dd></div>
+                <div><dt>열린 UDP 포트</dt><dd class="mono" id="wPcPorts">6002 · 6100 · 6101</dd></div>
+                <div><dt>활성 모델</dt><dd class="mono" id="wPcModel">학습 전 (물리 문턱)</dd></div>
+              </dl>
+            </div>
+
+            <div class="link-arr err" id="link2">
+              <span class="link-dir mono">← HELLO / WR 6101 →</span>
+              <div class="link-line bi"><i></i></div>
+              <span class="link-st" id="link2Txt">HELLO 미수신</span>
+            </div>
+
+            <div class="node err" id="nodeRecv">
+              <div class="node-h">
+                <span class="dot crit" id="dotRecv"></span>
+                <b>보조자 Pico WH</b>
+                <span class="badge mono">RECEIVER</span>
+              </div>
+              <dl class="kv compact">
+                <div><dt>감지된 IP</dt><dd class="mono" id="ipRecvTxt">미연결</dd></div>
+                <div><dt>수신 · 생존</dt><dd class="mono">UDP 6101 ('WR' · HELLO)</dd></div>
+                <div><dt>RTT 중앙 · 최대</dt><dd class="mono" id="wRecvStat">--</dd></div>
+              </dl>
+            </div>
+          </div>
+
+          <div class="net-debug">
+            <div class="net-left">
+              <div class="net-btns">
+                <button class="btn sm primary" id="btnNetCheck" type="button">전체 연결 진단</button>
+                <button class="btn sm" id="btnNetDisc" type="button">SH? 탐색 확인 (6002)</button>
+                <button class="btn sm" id="btnNetW1" type="button">W1 수신 점검 (6100)</button>
+                <button class="btn sm" id="btnNetPing" type="button">보조자 TEST 송신 (6101)</button>
+              </div>
+              <ul class="net-checks" id="netChecks"></ul>
+            </div>
+            <div class="net-log-wrap">
+              <div class="net-log-h"><span class="mono">REAL UDP DEBUG LOG</span></div>
+              <ol class="net-log mono" id="netLog"></ol>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ════════ 2. 모델 학습소 (새로 리셋된 7동작 시연 전용 쉬운 학습 스튜디오) ════════ -->
+    <section class="view" id="view-lab" data-title="모델 학습소 · 7동작 시연 스튜디오">
+      <div class="stack">
+
+        <!-- 상단 상태 · 1단계 개인 보정 스트립 -->
+        <article class="card lab-hero-card">
+          <div class="lab-hero-top">
+            <div>
+              <span class="demo-eyebrow">STEP 1 · SENSOR READY &amp; CALIBRATION</span>
+              <h2 class="card-t" style="margin-top:2px">
+                7동작 시연 학습 스튜디오
+                <span class="chip" id="labPicoChip">ESP32 확인 중</span>
+                <span class="chip" id="labCalChip">보정 대기</span>
+              </h2>
+            </div>
+            <div class="sense-tools">
+              <div class="lab-sensor-pills" id="labSensorPills" aria-label="7채널 센서 연결 상태"></div>
+              <button class="btn sm primary" id="btnLabCal" type="button">1. 5초 개인 보정</button>
+              <button class="btn sm" id="btnRecClear" type="button">전체 데이터 초기화</button>
+            </div>
+          </div>
+          <p class="muted" style="margin:6px 0 0">
+            팔뚝 암밴드를 착용한 뒤 <b>① 5초 개인 보정</b> → <b>② 아래 7개 동작 카드를 하나씩 눌러 6초 자동 녹화</b> → <b>③ 학습 버튼 1번</b>이면 바로 시연 디스플레이에 적용됩니다.
+          </p>
+          <div class="cal-inline" id="labCalInline" hidden>
+            <div class="cal-bar"><i id="labCalBar"></i><span class="mono" id="labCalMsg">보정 준비</span></div>
+          </div>
+        </article>
+
+        <!-- 2단계: 7가지 동작 쉬운 녹화 + 실시간 클러스터 맵 -->
+        <article class="card">
+          <div class="card-h">
+            <div>
+              <span class="demo-eyebrow">STEP 2 · GUIDED 7-ACTION RECORDING</span>
+              <h2 class="card-t" style="margin-top:2px">
+                2. 시연 동작 녹화
+                <span class="chip" id="recStatusChip">대기</span>
+                <span class="chip warn" id="recGuardChip" hidden>준비 중</span>
+              </h2>
+            </div>
+            <div class="sense-tools">
+              <label class="fchip"><input type="checkbox" id="chkAutoTimer" checked><span>자동 타이머 (2초 준비 → 6초 녹화)</span></label>
+              <label class="fchip"><input type="checkbox" id="chkRecBeep" checked><span>알림음</span></label>
+              <button class="btn sm" id="btnRecPause" type="button" disabled>녹화 정지 (0 / Space)</button>
+            </div>
+          </div>
+
+          <!-- 자동 카운트다운 큰 안내 배너 (녹화/준비 중에만 표시) -->
+          <div class="rec-banner" id="recBanner" hidden aria-live="assertive">
+            <div class="rec-banner-dot"></div>
+            <div class="rec-banner-txt">
+              <b id="recBannerTitle">자세 준비 중...</b>
+              <span id="recBannerSub">동작 자세를 미리 취하고 계세요</span>
+            </div>
+            <div class="rec-banner-timer mono" id="recBannerTimer">2.0s</div>
+            <div class="rec-banner-bar"><i id="recBannerFill"></i></div>
+          </div>
+
+          <div class="rec-cockpit studio">
+            <!-- 왼쪽: 7개 동작 카드 (키 1–7 · 개별 다시 녹화 포함) -->
+            <div class="rec-left">
+              <div class="sub-hd">
+                <b>7가지 시연 동작 (클릭 또는 키보드 <span class="mono" id="recKeys">1–7</span>)</b>
+                <span class="mono muted" id="dsTotalTxt">수집: 0개 동작</span>
+              </div>
+              <div class="studio-grid" id="recLabelGrid"></div>
+            </div>
+
+            <!-- 오른쪽: 실시간 특징 좌표 클러스터 맵 -->
+            <div class="rec-right">
+              <div class="sub-hd">
+                <b>실시간 동작 분리 맵</b>
+                <div class="seg" id="labPlotAxes" role="group" aria-label="좌표 축 선택">
+                  <button type="button" class="active" data-axis="posture_force">자세 × 힘</button>
+                  <button type="button" data-axis="rot_force">회전 × 힘</button>
+                  <button type="button" data-axis="emg_pair">EMG1 × EMG2</button>
+                </div>
+              </div>
+              <canvas id="labLivePlot" class="lab-plot studio-plot" aria-label="실시간 7동작 특징 분리 맵"></canvas>
+              <div class="lab-live-nums mono" id="labLiveNums">
+                <span>EMG1 <b>--</b></span>
+                <span>EMG2 <b>--</b></span>
+                <span>FSR 평균 <b>--</b></span>
+                <span>자세 Gz <b>--</b></span>
+                <span>회전속도 <b>--</b></span>
+                <span>준비 동작 <b>0/7</b></span>
+              </div>
+              <div class="legend" id="labPlotLegend" style="margin-top:8px"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3단계: 원클릭 학습 · 동작별 인식률 리포트 · 시연 적용 -->
+        <article class="card">
+          <div class="card-h">
+            <div>
+              <span class="demo-eyebrow">STEP 3 · TRAIN &amp; GO LIVE</span>
+              <h2 class="card-t" style="margin-top:2px">3. 모델 학습 &amp; 시연 바로 적용</h2>
+            </div>
+            <div class="test-bar">
+              <button class="btn primary" id="btnTrainReal" type="button">7동작 모델 학습 &amp; 즉시 적용</button>
+              <button class="btn" id="btnLabToDemo" type="button">시연 디스플레이 열기 →</button>
+              <button class="btn sm" id="btnDeactivateModel" type="button">모델 해제</button>
+            </div>
+          </div>
+
+          <div class="train-prog" id="trainProg" hidden>
+            <div class="train-h"><b id="trainStage">학습 중...</b><span class="mono" id="trainPct">0%</span></div>
+            <div class="cal-bar"><i id="trainBar"></i></div>
+          </div>
+          <div class="diag-box crit" id="trainErrBox" hidden><b id="trainErrMsg"></b></div>
+
+          <div id="evalEmpty" class="empty-box">
+            위에서 2가지 이상(권장: 7가지 모두) 동작을 6초씩 녹화한 뒤 <b>7동작 모델 학습 &amp; 즉시 적용</b>을 누르면, 1초 만에 모델이 학습되고 <b>시연 디스플레이</b>에 자동 연결됩니다.
+          </div>
+
+          <div id="evalBody" hidden>
+            <div class="eval-tiles">
+              <div class="etile"><span>전체 정확도 (블록 검증)</span><b class="mono" id="evAcc">--</b><em id="evLda">LDA 대비 --</em></div>
+              <div class="etile"><span>평균 F1 점수</span><b class="mono" id="evF1">--</b><em id="evPR">정밀도 -- · 재현율 --</em></div>
+              <div class="etile"><span>대기 중 오작동</span><b class="mono" id="evFpr">--</b><em>안정화 전 기준</em></div>
+              <div class="etile"><span>학습 / 검증 샘플</span><b class="mono" id="evSplit">--</b><em id="evSrc">--</em></div>
+            </div>
+            <div class="eval-detail">
+              <div>
+                <div class="sub-hd"><b>동작별 인식률 (낮은 동작만 골라 다시 녹화 가능)</b></div>
+                <div class="sub-recalls" id="evSubRecalls"></div>
+                <div class="sub-hd" style="margin-top:14px"><b>혼동 행렬 (검증 구간)</b></div>
+                <div class="cm-wrap"><table class="cm" id="evCm"></table></div>
+              </div>
+              <div>
+                <div class="sub-hd"><b>핵심 기여 센서 특징 Top 8</b></div>
+                <div class="imp" id="evImp"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 저장된 모델 목록 (컴팩트) -->
+          <details class="saved-models-wrap" open>
+            <summary>저장된 모델 목록 (.pkl) 관리</summary>
+            <div class="table-wrap" style="margin-top:10px">
+              <table class="tbl" id="modelTable">
+                <thead><tr><th>모델 파일 (.pkl)</th><th>방식</th><th>출처</th><th>생성 시각</th><th class="num">정확도</th><th class="num">F1</th><th>상태</th><th>관리</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </details>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ════════ 3. 손동작 재현 (숙련자 실측 vs 보조자 비교) ════════ -->
+    <section class="view" id="view-hand" data-title="손동작 재현">
+      <div class="stack">
+
+        <article class="card hand-ctrl-card">
+          <div class="hand-ctrl">
+            <div class="hc-left">
+              <span class="fg-lbl">시점 동기화</span>
+              <div class="seg" role="group" aria-label="공통 3D 시점">
+                <button type="button" class="active" data-preset="iso">사선</button>
+                <button type="button" data-preset="top">위</button>
+                <button type="button" data-preset="side">옆</button>
+                <button type="button" data-preset="front">정면</button>
+              </div>
+              <button class="btn sm" id="btnZero" type="button">정면 맞추기 (Yaw 0°)</button>
+            </div>
+            <div class="hc-right">
+              <label class="field inline">
+                <span>보조자 비교 기준 (입력 장갑 미연결 시 프리셋)</span>
+                <select id="noviceProfile">
+                  <option value="none">보조자 입력 없음 (숙련자 실측만 보기)</option>
+                  <option value="tilt">비교 예시: 축 기울어짐 (+18°) · 파지 약함</option>
+                  <option value="wobble">비교 예시: 손목 흔들림 큼 (R_uni 낮음)</option>
+                  <option value="stiff">비교 예시: 과긴장 파지 · 느린 회전</option>
+                  <option value="synced">비교 예시: 숙련자와 거의 동기화됨</option>
+                </select>
+              </label>
+              <label class="chk"><input type="checkbox" id="optGhostAxis" checked> 숙련자 기준축 겹쳐보기</label>
+            </div>
+          </div>
+        </article>
+
+        <section class="hand-dual">
+          <article class="card hand-panel">
+            <div class="card-h">
+              <div><h2 class="card-t">숙련자 <span class="chip" id="expActionTag">미연결</span></h2></div>
+              <span class="mono muted" id="expHudTop">R_uni -- · ω∥ --</span>
+            </div>
+            <div class="hand-wrap dual">
+              <canvas id="handExpert" class="hand3d" aria-label="숙련자 실측 3D 자세 및 힘 벡터"></canvas>
+              <div class="hand-hud mono" id="expHud">숙련자 Pico 미연결</div>
+            </div>
+            <div class="phys-grid">
+              <div class="pg"><span>주 회전축 · 단축성</span><b class="mono" id="expR">--</b></div>
+              <div class="pg"><span>각속도 ω∥ · 누적 Θ∥</span><b class="mono" id="expW">--</b></div>
+              <div class="pg"><span>파지 힘 · 최대 손끝</span><b class="mono" id="expF">--</b></div>
+              <div class="pg"><span>손목 잠금 (CCI)</span><b class="mono" id="expC">--</b></div>
+            </div>
+          </article>
+
+          <article class="card hand-panel">
+            <div class="card-h">
+              <div><h2 class="card-t">보조자 (비숙련자) <span class="chip" id="novSyncChip">미연결</span></h2></div>
+              <span class="mono muted" id="novHudTop">R_uni -- · ω∥ --</span>
+            </div>
+            <div class="hand-wrap dual">
+              <canvas id="handNovice" class="hand3d" aria-label="보조자 비교 3D 자세 및 힘 벡터"></canvas>
+              <div class="hand-hud mono" id="novHud">보조자 입력 없음</div>
+            </div>
+            <div class="phys-grid">
+              <div class="pg"><span>주 회전축 · 단축성</span><b class="mono" id="novR">--</b></div>
+              <div class="pg"><span>각속도 ω∥ · 누적 Θ∥</span><b class="mono" id="novW">--</b></div>
+              <div class="pg"><span>파지 힘 · 최대 손끝</span><b class="mono" id="novF">--</b></div>
+              <div class="pg"><span>손목 잠금 (CCI)</span><b class="mono" id="novC">--</b></div>
+            </div>
+          </article>
+        </section>
+
+        <article class="card">
+          <div class="card-h">
+            <div><h2 class="card-t">숙련자 ↔ 보조자 실측 물리 편차</h2></div>
+            <span class="muted">IMU 3D 자세 · PCA 주 회전축 · FSR/FMG/EMG 실측값만 사용 (추정 관절 각도 미사용)</span>
+          </div>
+          <div class="sync-grid">
+            <div class="sync-metrics">
+              <div class="sm-item">
+                <div class="sm-h"><span>회전축 각도 편차 Δθ</span><b class="mono" id="dAxis">--</b></div>
+                <div class="sm-bar"><i id="dAxisB"></i></div>
+                <small>3D PCA 주 회전축 u₁ 사이 각도</small>
+              </div>
+              <div class="sm-item">
+                <div class="sm-h"><span>단축성 비교 (R_uni)</span><b class="mono" id="dRuni">--</b></div>
+                <div class="sm-bar"><i id="dRuniB"></i></div>
+                <small>숙련자 vs 보조자 1-DOF 정렬도</small>
+              </div>
+              <div class="sm-item">
+                <div class="sm-h"><span>회전 세기 · 속도 (|ω∥|)</span><b class="mono" id="dOmega">--</b></div>
+                <div class="sm-bar"><i id="dOmegaB"></i></div>
+                <small>주 회전축 성분 각속도 비교</small>
+              </div>
+              <div class="sm-item">
+                <div class="sm-h"><span>파지 힘 세기 (F_grip)</span><b class="mono" id="dGrip">--</b></div>
+                <div class="sm-bar"><i id="dGripB"></i></div>
+                <small>손끝 FSR + 팔뚝 FMG + EMG 합산</small>
+              </div>
+            </div>
+
+            <div class="sync-fingers">
+              <div class="sub-hd"><b>암밴드 FSR 4ch 압력 분포 비교</b><span class="muted mono">파랑: 숙련자 · 주황: 보조자</span></div>
+              <div class="fg-cmp" id="fingerCmp"></div>
+            </div>
+
+            <div class="sync-coach">
+              <div class="coach-h">실측 기반 교정 포인트</div>
+              <p id="coachMsg">숙련자 Pico가 연결되고 보조자 비교 대상이 선택되면 실측 편차 기반 교정 안내가 표시됩니다.</p>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="tip" id="tip" role="tooltip"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="sim.js"></script>
+<script src="viz.js"></script>
+<script src="demo_stage.js"></script>
+<script src="hand3d.js"></script>
+<script src="lab_dev.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

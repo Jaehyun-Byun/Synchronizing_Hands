@@ -1,0 +1,104 @@
+﻿Category,Stage,Ref/Module,Description,Pin/Span,Perfboard Pad(s),Net,Notes
+Component,1,R_FSR2,FSR2 Pull-Up Resistor (10kΩ 1/4W),1 (Sig),K18,FSR2_SIG,4-hole span (10.16mm); body crosses K21 insulated. FSR plugs into K17(SIG) & K21(-GND)
+Component,1,R_FSR2,FSR2 Pull-Up Resistor (10kΩ 1/4W),2 (+3.3V),K22,3V3,4-hole span (10.16mm); body crosses K21 insulated. FSR plugs into K17(SIG) & K21(-GND)
+Component,1,R_FSR1,FSR1 Pull-Up Resistor (10kΩ 1/4W),1 (Sig),L18,FSR1_SIG,4-hole span (10.16mm); body crosses L21 insulated. FSR plugs into L17(SIG) & L21(-GND)
+Component,1,R_FSR1,FSR1 Pull-Up Resistor (10kΩ 1/4W),2 (+3.3V),L22,3V3,4-hole span (10.16mm); body crosses L21 insulated. FSR plugs into L17(SIG) & L21(-GND)
+Component,1,R_FSR4,FSR4 Pull-Up Resistor (10kΩ 1/4W),1 (Sig),M18,FSR4_SIG,4-hole span (10.16mm); body crosses M21 insulated. FSR plugs into M17(SIG) & M21(-GND)
+Component,1,R_FSR4,FSR4 Pull-Up Resistor (10kΩ 1/4W),2 (+3.3V),M22,3V3,4-hole span (10.16mm); body crosses M21 insulated. FSR plugs into M17(SIG) & M21(-GND)
+Component,1,R_FSR3,FSR3 Pull-Up Resistor (10kΩ 1/4W),1 (Sig),N18,FSR3_SIG,4-hole span (10.16mm); body crosses N21 insulated. FSR plugs into N17(SIG) & N21(-GND)
+Component,1,R_FSR3,FSR3 Pull-Up Resistor (10kΩ 1/4W),2 (+3.3V),N22,3V3,4-hole span (10.16mm); body crosses N21 insulated. FSR plugs into N17(SIG) & N21(-GND)
+Component,2,Q1,AO3400A N-MOSFET (SOT-23->DIP3) (AO3400A),D (Drain),W5,MOT_DRAIN,Verify actual G/D/S pin order on SOT-23 breakout before soldering!
+Component,2,Q1,AO3400A N-MOSFET (SOT-23->DIP3) (AO3400A),G (Gate),X5,MOT_GATE,Verify actual G/D/S pin order on SOT-23 breakout before soldering!
+Component,2,Q1,AO3400A N-MOSFET (SOT-23->DIP3) (AO3400A),S (Source),Y5,GND,Verify actual G/D/S pin order on SOT-23 breakout before soldering!
+Component,2,D1,Flyback Schottky Diode (1N5819 (DO-41)),"K (Cathode, band)",V1,3V3,4-hole span (10.16mm); silver band MUST face V1 (+3.3V)
+Component,2,D1,Flyback Schottky Diode (1N5819 (DO-41)),A (Anode),V5,MOT_DRAIN,4-hole span (10.16mm); silver band MUST face V1 (+3.3V)
+Component,2,R_G,MOSFET Gate Series Resistor (100Ω 1/4W),1 (PWM),U6,PWM_GPIO17,3-hole vertical span (7.62mm); limits gate inrush from GPIO17
+Component,2,R_G,MOSFET Gate Series Resistor (100Ω 1/4W),2 (Gate),X6,MOT_GATE,3-hole vertical span (7.62mm); limits gate inrush from GPIO17
+Component,2,R_PD,MOSFET Gate Pull-Down Resistor (10kΩ 1/4W),1 (GND),Z3,GND,3-hole horizontal span (7.62mm); keeps motor OFF during ESP32 boot
+Component,2,R_PD,MOSFET Gate Pull-Down Resistor (10kΩ 1/4W),2 (Gate),Z6,MOT_GATE,3-hole horizontal span (7.62mm); keeps motor OFF during ESP32 boot
+Component,2,C1,Motor EMI Suppression Cap (100nF Ceramic),1 (+3.3V),W1,3V3,3-hole span (7.62mm); parallel across ERM motor terminals
+Component,2,C1,Motor EMI Suppression Cap (100nF Ceramic),2 (Drain),W4,MOT_DRAIN,3-hole span (7.62mm); parallel across ERM motor terminals
+Component,2,U_TP,TP4056 Protected Charger Module (TP4056),B+,Y22,BATT_POS,"On-board at Cols 19-22, Rows W-Y; B- NEVER tied to system GND"
+Component,2,U_TP,TP4056 Protected Charger Module (TP4056),B-,Y21,BATT_NEG,"On-board at Cols 19-22, Rows W-Y; B- NEVER tied to system GND"
+Component,2,U_TP,TP4056 Protected Charger Module (TP4056),OUT+,W22,TP_OUT_POS,"On-board at Cols 19-22, Rows W-Y; B- NEVER tied to system GND"
+Component,2,U_TP,TP4056 Protected Charger Module (TP4056),OUT-,W21,TP_OUT_NEG,"On-board at Cols 19-22, Rows W-Y; B- NEVER tied to system GND"
+Component,2,F1,Battery Protection Fuse (Fuse (TBD)),1 (OUT+),V22,TP_OUT_POS,3-hole vertical span (7.62mm); size rating to cell & peak load
+Component,2,F1,Battery Protection Fuse (Fuse (TBD)),2 (Fused),S22,BAT_FUSED,3-hole vertical span (7.62mm); size rating to cell & peak load
+Component,2,SW1,Power ON/OFF Slide Switch (SPDT 2.54mm),1 (IN),T21,BAT_FUSED,3-pin vertical 2.54mm pitch on Col 21 (R21..T21)
+Component,2,SW1,Power ON/OFF Slide Switch (SPDT 2.54mm),2 (OUT),S21,BAT_SW,3-pin vertical 2.54mm pitch on Col 21 (R21..T21)
+Component,2,SW1,Power ON/OFF Slide Switch (SPDT 2.54mm),3 (NC),R21,NC_SW1,3-pin vertical 2.54mm pitch on Col 21 (R21..T21)
+Component,2,U_MT,MT3608 5V Boost Module (MT3608 (5.0V)),IN+,S18,BAT_SW,"On-board at Cols 15-18, Rows S-W; trim to 5.00V before connecting VIN!"
+Component,2,U_MT,MT3608 5V Boost Module (MT3608 (5.0V)),IN-,W18,TP_OUT_NEG,"On-board at Cols 15-18, Rows S-W; trim to 5.00V before connecting VIN!"
+Component,2,U_MT,MT3608 5V Boost Module (MT3608 (5.0V)),OUT+ (5V),S15,VIN_5V,"On-board at Cols 15-18, Rows S-W; trim to 5.00V before connecting VIN!"
+Component,2,U_MT,MT3608 5V Boost Module (MT3608 (5.0V)),OUT- (GND),W15,GND,"On-board at Cols 15-18, Rows S-W; trim to 5.00V before connecting VIN!"
+Wire/Bridge,1,WIRE,ESP32 3V3 (C6) -> Left 3.3V bus (C2),C6 -> C2,"C6, C2",3V3,Path: C6 -> C2
+Wire/Bridge,1,WIRE,"Left 3.3V bus rail (Col 2, B2..E2 active Stage 1)",B2 -> T2,"B2, C2, E2",3V3,Path: B2 -> C2 -> E2 -> R2 -> T2
+Wire/Bridge,1,WIRE,Top 3.3V cross-board insulated jumper (B2 -> B22),B2 -> B22,"B2, B22",3V3,Path: B2 -> B22
+Wire/Bridge,1,WIRE,"Right 3.3V bus rail (Col 22, B22..P22)",B22 -> P22,"B22, E22, K22, L22, M22, N22, O22, P22",3V3,Path: B22 -> E22 -> K22 -> L22 -> M22 -> N22 -> O22 -> P22
+Wire/Bridge,1,WIRE,ESP32 GND (D6) -> Left GND bus (D3),D6 -> D3,"D6, D3",GND,Path: D6 -> D3
+Wire/Bridge,1,WIRE,"Left GND bus rail (Col 3, A3..F3 active Stage 1)",A3 -> F3,"A3, D3, F3",GND,Path: A3 -> D3 -> F3
+Wire/Bridge,1,WIRE,Top GND cross-board insulated jumper (A3 -> A21),A3 -> A21,"A3, A21",GND,Path: A3 -> A21
+Wire/Bridge,1,WIRE,ESP32 GND (D16) -> Right GND bus (D20..D21),D16 -> D21,"D16, D20, D21",GND,Path: D16 -> D20 -> D21
+Wire/Bridge,1,WIRE,"Right GND bus rail (Col 21, A21..P21)",A21 -> P21,"A21, D21, F21, G21, K21, L21, M21, N21, O21, P21",GND,Path: A21 -> D21 -> F21 -> G21 -> K21 -> L21 -> M21 -> N21 -> O21 -> P21
+Wire/Bridge,1,BRIDGE,FSR 2 divider node (D33 K16-K17-K18),K16 -> K18,"K16, K17, K18",FSR2_SIG,Path: K16 -> K17 -> K18
+Wire/Bridge,1,BRIDGE,FSR 1 divider node (D32 L16-L17-L18),L16 -> L18,"L16, L17, L18",FSR1_SIG,Path: L16 -> L17 -> L18
+Wire/Bridge,1,BRIDGE,FSR 4 divider node (D35 M16-M17-M18),M16 -> M18,"M16, M17, M18",FSR4_SIG,Path: M16 -> M17 -> M18
+Wire/Bridge,1,BRIDGE,FSR 3 divider node (D34 N16-N17-N18),N16 -> N18,"N16, N17, N18",FSR3_SIG,Path: N16 -> N17 -> N18
+Wire/Bridge,1,BRIDGE,EMG 2 signal tap (VN/GPIO39 O16-O17),O16 -> O17,"O16, O17",EMG2_OUT,Path: O16 -> O17
+Wire/Bridge,1,BRIDGE,EMG 1 signal tap (VP/GPIO36 P16-P17),P16 -> P17,"P16, P17",EMG1_OUT,Path: P16 -> P17
+Wire/Bridge,1,WIRE,IMU SCL (GPIO26 I16 -> I19),I16 -> I19,"I16, I19",IMU_SCL,Path: I16 -> I19
+Wire/Bridge,1,WIRE,IMU SDA (GPIO25 J16 -> J19),J16 -> J19,"J16, J19",IMU_SDA,Path: J16 -> J19
+Wire/Bridge,2,WIRE,LCD SCL/CLK (GPIO18 K6 -> K4),K6 -> K4,"K6, K4",LCD_SCL,Path: K6 -> K4
+Wire/Bridge,2,WIRE,LCD CS (GPIO19 L6 -> L4),L6 -> L4,"L6, L4",LCD_CS,Path: L6 -> L4
+Wire/Bridge,2,WIRE,LCD DC (GPIO21 M6 -> M4),M6 -> M4,"M6, M4",LCD_DC,Path: M6 -> M4
+Wire/Bridge,2,WIRE,LCD RST (GPIO22 P6 -> P4),P6 -> P4,"P6, P4",LCD_RST,Path: P6 -> P4
+Wire/Bridge,2,WIRE,LCD SDA/MOSI (GPIO23 Q6 -> Q4),Q6 -> Q4,"Q6, Q4",LCD_SDA,Path: Q6 -> Q4
+Wire/Bridge,2,WIRE,"Left 3.3V rail extension for LCD (R2,T2) & Motor (U2..W2)",E2 -> W2,"R2, T2, U2, V2, W2",3V3,Path: E2 -> R2 -> T2 -> U2 -> V2 -> W2
+Wire/Bridge,2,WIRE,"Left GND rail extension for LCD (S3) & Motor (Y3,Z3)",F3 -> Z3,"S3, Y3, Z3",GND,Path: F3 -> S3 -> U3 -> V3 -> W3 -> X3 -> Y3 -> Z3
+Wire/Bridge,2,WIRE,Motor PWM tap (TX2/GPIO17 I6 -> I4),I6 -> I4,"I6, I4",PWM_GPIO17,Path: I6 -> I4
+Wire/Bridge,2,WIRE,Insulated PWM jumper (I4 -> U6 R_G top; crosses K5..Q5 insulated),I4 -> U6,"I4, U6",PWM_GPIO17,Path: I4 -> I5 -> U5 -> U6
+Wire/Bridge,2,BRIDGE,Motor +3.3V pad bridge (U2 -> U1 MOT+),U2 -> U1,"U2, U1",3V3,Path: U2 -> U1
+Wire/Bridge,2,BRIDGE,D1 Cathode +3.3V bridge (V2 -> V1),V2 -> V1,"V2, V1",3V3,Path: V2 -> V1
+Wire/Bridge,2,BRIDGE,C1 +3.3V bridge (W2 -> W1),W2 -> W1,"W2, W1",3V3,Path: W2 -> W1
+Wire/Bridge,2,BRIDGE,Motor Drain node: MOT-(U4) - V4 - D1 Anode(V5) - Q1 Drain(W5) - C1(W4),U4 -> W4,"U4, V4, V5, W5, W4",MOT_DRAIN,Path: U4 -> V4 -> V5 -> W5 -> W4
+Wire/Bridge,2,BRIDGE,MOSFET Gate node: Q1 Gate(X5) - R_G(X6) - Y6 - R_PD(Z6),X5 -> Z6,"X5, X6, Y6, Z6",MOT_GATE,Path: X5 -> X6 -> Y6 -> Z6
+Wire/Bridge,2,BRIDGE,Q1 Source -> Left GND rail (Y5-Y4-Y3),Y3 -> Y5,"Y3, Y4, Y5",GND,Path: Y3 -> Y4 -> Y5
+Wire/Bridge,2,BRIDGE,Battery + (Z22) -> TP4056 B+ (Y22),Z22 -> Y22,"Z22, Y22",BATT_POS,Path: Z22 -> Y22
+Wire/Bridge,2,BRIDGE,Battery - (Z21) -> TP4056 B- (Y21; isolated from GND),Z21 -> Y21,"Z21, Y21",BATT_NEG,Path: Z21 -> Y21
+Wire/Bridge,2,BRIDGE,TP4056 OUT+ (W22) -> Fuse F1 bottom (V22),W22 -> V22,"W22, V22",TP_OUT_POS,Path: W22 -> V22
+Wire/Bridge,2,BRIDGE,Fuse F1 top (S22) -> SW1 IN (T21),S22 -> T21,"S22, T22, T21",BAT_FUSED,Path: S22 -> T22 -> T21
+Wire/Bridge,2,WIRE,"SW1 OUT (S21) -> MT3608 IN+ (S18, insulated)",S21 -> S18,"S21, S18",BAT_SW,Path: S21 -> S18
+Wire/Bridge,2,WIRE,"TP4056 OUT- (W21) -> MT3608 IN- (W18, insulated)",W21 -> W18,"W21, W18",TP_OUT_NEG,Path: W21 -> W18
+Wire/Bridge,2,WIRE,"MT3608 5.0V OUT+ (S15) -> C19 -> ESP32 VIN (C16, strictly isolated from 3.3V)",S15 -> C16,"S15, C19, C16",VIN_5V,Path: S15 -> R15 -> R19 -> C19 -> C16
+Wire/Bridge,2,WIRE,MT3608 OUT- GND (W15) -> D20 -> ESP32 GND / Col 21 (insulated under TP4056),W15 -> D20,"W15, D20",GND,Path: W15 -> Z15 -> Z20 -> D20
+External,1,MPU-6050 IMU,VCC,VCC,E22,3V3,Off-board wire to main perfboard
+External,1,MPU-6050 IMU,GND,GND,F21,GND,Off-board wire to main perfboard
+External,1,MPU-6050 IMU,AD0,AD0,G21,GND,Off-board wire to main perfboard
+External,1,MPU-6050 IMU,SCL,SCL,I19,IMU_SCL,Off-board wire to main perfboard
+External,1,MPU-6050 IMU,SDA,SDA,J19,IMU_SDA,Off-board wire to main perfboard
+External,1,FSR 2 (D33),Pin - (GND),Pin - (GND),K21,GND,Off-board wire to main perfboard
+External,1,FSR 2 (D33),Pin S (SIG),Pin S (SIG),K17,FSR2_SIG,Off-board wire to main perfboard
+External,1,FSR 1 (D32),Pin - (GND),Pin - (GND),L21,GND,Off-board wire to main perfboard
+External,1,FSR 1 (D32),Pin S (SIG),Pin S (SIG),L17,FSR1_SIG,Off-board wire to main perfboard
+External,1,FSR 4 (D35),Pin - (GND),Pin - (GND),M21,GND,Off-board wire to main perfboard
+External,1,FSR 4 (D35),Pin S (SIG),Pin S (SIG),M17,FSR4_SIG,Off-board wire to main perfboard
+External,1,FSR 3 (D34),Pin - (GND),Pin - (GND),N21,GND,Off-board wire to main perfboard
+External,1,FSR 3 (D34),Pin S (SIG),Pin S (SIG),N17,FSR3_SIG,Off-board wire to main perfboard
+External,1,EMG 2 (VN),OUT,OUT,O17,EMG2_OUT,Off-board wire to main perfboard
+External,1,EMG 2 (VN),GND,GND,O21,GND,Off-board wire to main perfboard
+External,1,EMG 2 (VN),VCC,VCC,O22,3V3,Off-board wire to main perfboard
+External,1,EMG 1 (VP),OUT,OUT,P17,EMG1_OUT,Off-board wire to main perfboard
+External,1,EMG 1 (VP),GND,GND,P21,GND,Off-board wire to main perfboard
+External,1,EMG 1 (VP),VCC,VCC,P22,3V3,Off-board wire to main perfboard
+External,2,GC9A01 LCD,SCL / CLK,SCL / CLK,K4,LCD_SCL,Off-board wire to main perfboard
+External,2,GC9A01 LCD,CS,CS,L4,LCD_CS,Off-board wire to main perfboard
+External,2,GC9A01 LCD,DC,DC,M4,LCD_DC,Off-board wire to main perfboard
+External,2,GC9A01 LCD,RST,RST,P4,LCD_RST,Off-board wire to main perfboard
+External,2,GC9A01 LCD,SDA / MOSI,SDA / MOSI,Q4,LCD_SDA,Off-board wire to main perfboard
+External,2,GC9A01 LCD,VCC,VCC,R2,3V3,Off-board wire to main perfboard
+External,2,GC9A01 LCD,GND,GND,S3,GND,Off-board wire to main perfboard
+External,2,GC9A01 LCD,BL* (cond),BL* (cond),T2,3V3,Off-board wire to main perfboard
+External,2,ERM Motor (3V),Red (+3.3V),Red (+3.3V),U1,3V3,Off-board wire to main perfboard
+External,2,ERM Motor (3V),Black (Drain),Black (Drain),U4,MOT_DRAIN,Off-board wire to main perfboard
+External,2,3.7V Li-Po Cell,Red (BATT+),Red (BATT+),Z22,BATT_POS,Off-board wire to main perfboard
+External,2,3.7V Li-Po Cell,Black (BATT-),Black (BATT-),Z21,BATT_NEG,Off-board wire to main perfboard
