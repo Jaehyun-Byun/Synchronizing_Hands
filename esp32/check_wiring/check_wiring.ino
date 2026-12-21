@@ -6,11 +6,11 @@
 #include <Arduino.h>
 #include <Wire.h>
 
-static const int PIN_EMG1 = 36;  // VP
-static const int PIN_EMG2 = 39;  // VN
-static const int PIN_FSR[4] = {32, 33, 34, 35};  // FSR1=D32, FSR2=D33, FSR3=D34, FSR4=D35
-static const int PIN_SDA = 25;   // D25
-static const int PIN_SCL = 26;   // D26
+static const int PIN_EMG1 = 33;  // GPIO 33
+static const int PIN_EMG2 = 32;  // GPIO 32
+static const int PIN_FSR[4] = {35, 34, 39, 36};  // FSR1=35, FSR2=34, FSR3=39(VN), FSR4=36(VP)
+static const int PIN_SDA = 19;   // GPIO 19
+static const int PIN_SCL = 23;   // GPIO 23
 
 static bool imu1Ok = false, imu2Ok = false;
 

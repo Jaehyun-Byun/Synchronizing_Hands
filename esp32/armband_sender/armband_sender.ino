@@ -24,12 +24,12 @@
 #include <Wire.h>
 #include "wifi_config.h"
 
-// ───────── 핀 & 프로토콜 설정 (최종 퍼프보드 배선) ─────────
-static const int PIN_EMG1 = 36;  // VP  (ADC1_CH0)
-static const int PIN_EMG2 = 39;  // VN  (ADC1_CH3)
-static const int PIN_FSR[4] = {32, 33, 34, 35};  // FSR1=D32, FSR2=D33, FSR3=D34, FSR4=D35
-static const int PIN_SDA = 25;   // D25 (MPU-6050 SDA)
-static const int PIN_SCL = 26;   // D26 (MPU-6050 SCL)
+// ───────── 핀 & 프로토콜 설정 (LoLin32 Lite 브레드보드 배선 기준) ─────────
+static const int PIN_EMG1 = 33;  // GPIO 33 (ADC1_CH5)
+static const int PIN_EMG2 = 32;  // GPIO 32 (ADC1_CH4)
+static const int PIN_FSR[4] = {35, 34, 39, 36};  // FSR1=35, FSR2=34, FSR3=39(VN), FSR4=36(VP)
+static const int PIN_SDA = 19;   // GPIO 19 (MPU-6050 SDA)
+static const int PIN_SCL = 23;   // GPIO 23 (MPU-6050 SCL)
 static const int PIN_LED = 2;
 
 static const uint8_t IMU1_ADDR = 0x68;

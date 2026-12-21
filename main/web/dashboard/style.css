@@ -716,6 +716,36 @@ kbd { font-family: var(--mono); font-size: 11px; border: 1px solid var(--line-2)
   .detail, .detail .kv, .sync-metrics, .eval-tiles, .plan-grid { grid-template-columns: 1fr; }
 }
 
+/* 상단 고정 실시간 연결·센서 상태 바 */
+.live-strip {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin-top: 8px; padding: 8px 12px; border-radius: 12px;
+  background: #ffffff; border: 1px solid var(--line);
+  box-shadow: 0 1px 4px rgba(15,23,42,.04);
+  font-family: var(--mono); font-size: 12px;
+}
+.ls-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 999px; font-weight: 700;
+  border: 1px solid var(--line); background: var(--wash); color: var(--ink-2);
+}
+.ls-pill .ls-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); display: inline-block; }
+.ls-pill.ok { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+.ls-pill.ok .ls-dot { background: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,.22); }
+.ls-pill.off { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+.ls-pill.off .ls-dot { background: #ef4444; }
+.ls-pill.sim { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
+.ls-pill.sim .ls-dot { background: #3b82f6; }
+.ls-group { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.ls-val {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 8px; border-radius: 8px; background: #f8fafc;
+  border: 1px solid var(--line); color: var(--ink-3); font-weight: 600;
+}
+.ls-val b { color: var(--ink); font-weight: 700; min-width: 28px; text-align: right; display: inline-block; }
+.ls-val.hot { background: #e0f2fe; border-color: #7dd3fc; color: #0369a1; }
+.ls-val.hot b { color: #0c4a6e; }
+
 /* 화면 글자 최소화: 설명 문구를 숨긴다. 이 블록을 지우면 다시 보인다. */
 .demo-eyebrow, .demo-hub-head p, .hub-card p, .hc-tags, .demo-pane-hd .muted, .demo-cue-desc,
 .demo-prob-bar .sub-hd .muted, .fb-sub, .bio-grid, .fw-txt p, .coach-diag-card .cd-row,

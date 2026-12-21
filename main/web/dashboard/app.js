@@ -123,6 +123,7 @@
     es.onerror = () => {
       hubOnline = false;
       $('hubBanner').hidden = false;
+      updLiveStrip();
     };
   }
 
@@ -1479,10 +1480,62 @@
   }
 
   // ───────── 서버 상태 반영 & 캔버스 렌더 루프 ─────────
+  function updLiveStrip() {
+    const wf = $('lsWifi'), wfTxt = $('lsWifiTxt');
+    const im = $('lsImu'), imTxt = $('lsImuTxt');
+    if (!wf || !im) return;
+    const net = (S && S.net) || {};
+    const conn = (S && S.conn) || {};
+    const raw = (S && S.raw) || {};
+    const ori = (S && S.orient) || {};
+    const fmg = raw.fmg || [0, 0, 0, 0];
+    const emg = raw.emg || [0, 0];
+
+    if (!hubOnline) {
+      wf.className = 'ls-pill off';
+      wfTxt.textContent = '허브 미연결';
+    } else if (demoOn || S.source === 'sim') {
+      wf.className = 'ls-pill sim';
+      wfTxt.textContent = '시뮬레이터 · 50 Hz';
+    } else if (net.sender_connected) {
+      wf.className = 'ls-pill ok';
+      const hz = Number(net.sender_rate || 0).toFixed(1);
+      wfTxt.textContent = `Wi-Fi 연결됨 · ${hz} Hz (${net.sender_ip || 'ESP32'})`;
+    } else {
+      wf.className = 'ls-pill off';
+      wfTxt.textContent = 'ESP32 미연결 · 0.0 Hz';
+    }
+
+    const alive = hubOnline && (demoOn || S.source === 'sim' || net.sender_connected);
+    if (alive && conn.imu) {
+      im.className = 'ls-pill ok';
+      imTxt.textContent = `IMU OK · R${Math.round(ori.roll || 0)}° P${Math.round(ori.pitch || 0)}°`;
+    } else {
+      im.className = 'ls-pill off';
+      imTxt.textContent = 'IMU OFF';
+    }
+
+    for (let i = 0; i < 4; i++) {
+      const el = $('lsF' + (i + 1));
+      if (!el) continue;
+      const v = Math.round(fmg[i] || 0);
+      el.querySelector('b').textContent = v;
+      el.classList.toggle('hot', alive && v >= 30);
+    }
+    for (let i = 0; i < 2; i++) {
+      const el = $('lsE' + (i + 1));
+      if (!el) continue;
+      const v = Math.round(emg[i] || 0);
+      el.querySelector('b').textContent = v;
+      el.classList.toggle('hot', alive && conn['emg' + (i + 1)]);
+    }
+  }
+
   function applyServerState(data) {
     lastRealState = data;
     if (demoOn) return;
     S = data;
+    updLiveStrip();
     labPlotter.feed(S);
     if (st.view === 'demo') { updDemoStage(); }
     else if (st.view === 'live') { updBodymap(); updDetail(); updModelTest(); updNetwork(); }

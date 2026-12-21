@@ -52,6 +52,20 @@
           </div>
         </div>
       </div>
+      <div id="liveStrip" class="live-strip" aria-live="polite">
+        <span class="ls-pill off" id="lsWifi"><i class="ls-dot"></i><b id="lsWifiTxt">ESP32 미연결 · 0.0 Hz</b></span>
+        <span class="ls-pill off" id="lsImu"><i class="ls-dot"></i><b id="lsImuTxt">IMU OFF</b></span>
+        <span class="ls-group" aria-label="FSR 1~4 실시간 값">
+          <span class="ls-val" id="lsF1">F1 <b>0</b></span>
+          <span class="ls-val" id="lsF2">F2 <b>0</b></span>
+          <span class="ls-val" id="lsF3">F3 <b>0</b></span>
+          <span class="ls-val" id="lsF4">F4 <b>0</b></span>
+        </span>
+        <span class="ls-group" aria-label="EMG 1~2 실시간 값">
+          <span class="ls-val" id="lsE1">E1 <b>0</b></span>
+          <span class="ls-val" id="lsE2">E2 <b>0</b></span>
+        </span>
+      </div>
       <div id="hubBanner" class="hub-banner" hidden>
         <span class="dot crit"></span>
         <span>허브 미연결 · 터미널에서 <code class="mono">uv run python -m main.hub --open</code> 실행 후 <code class="mono">http://127.0.0.1:8765/</code> 접속</span>

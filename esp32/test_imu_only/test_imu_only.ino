@@ -7,8 +7,8 @@
 #include <Wire.h>
 #include <math.h>
 
-static const int PIN_SDA = 25;
-static const int PIN_SCL = 26;
+static const int PIN_SDA = 19;
+static const int PIN_SCL = 23;
 static uint8_t imuAddr = 0;
 
 static bool initMpu(uint8_t addr) {
