@@ -8,14 +8,17 @@ dist/
 .idea/
 
 # Wi-Fi 비밀번호
-pico/lib/config.py
-esp32/armband_sender/wifi_config.h
+firmware/armband_sender/wifi_config.h
 
 # 예전 코드 (참고용, 올리지 않음)
 _archive/
 
-# main 데이터 (보정, 녹화, 모델, active.json): 각자 다시 만든다. 시뮬 검증 리포트(.md)만 올린다
-main/data/*
-!main/data/reports/
-main/data/reports/*
-!main/data/reports/*.md
+# app 실행 데이터 (보정, 녹화, 모델, active.json): 각자 다시 만든다. 시뮬 검증 리포트(.md)만 올린다
+app/data/*
+!app/data/reports/
+app/data/reports/*
+!app/data/reports/*.md
+
+# 연구용 대용량 PDF 및 데이터셋 (필요 시 주석 해제해 Git 제외)
+# research/papers/*.pdf
+# research/datasets/
